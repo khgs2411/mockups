@@ -1,0 +1,775 @@
+diff --git a/index.html b/index.html
+index 63c3495..f95884f 100644
+--- a/index.html
++++ b/index.html
+@@ -1,6 +1,7 @@
+ <!doctype html>
+ <html lang="en">
+   <head>
++    <meta name="robots" content="noindex, nofollow" />
+     <meta charset="UTF-8" />
+     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+diff --git a/src/App.tsx b/src/App.tsx
+index a97bc91..c01106e 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,6 +1,7 @@
+ import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
+ import { manageHash, shouldLoadFeedback } from '@/features/feedback/activation'
+ 
++import { BookingProvider } from '@/features/booking/booking'
+ import { AmbientBackdrop } from '@/components/layout/ambient-backdrop'
+ import { SiteFooter } from '@/components/layout/site-footer'
+ import { SiteHeader } from '@/components/layout/site-header'
+@@ -78,7 +79,7 @@ function App() {
+   }, [menuOpen])
+ 
+   return (
+-    <>
++    <BookingProvider>
+     <AmbientBackdrop />
+     {/* Mobile-first by principle: the site is a phone-width column at every screen size. */}
+     <main className="relative z-10 mx-auto min-h-screen max-w-(--shell-width) overflow-hidden bg-background text-foreground shadow-[0_0_0_1px_var(--border),0_24px_80px_rgba(0,0,0,0.35)]">
+@@ -111,7 +112,7 @@ function App() {
+       <PrivateLessonSection />
+       <SiteFooter />
+     </main>
+-    </>
++    </BookingProvider>
+   )
+ }
+ 
+diff --git a/src/components/layout/site-header.tsx b/src/components/layout/site-header.tsx
+index 1a9efb5..fdf9e2e 100644
+--- a/src/components/layout/site-header.tsx
++++ b/src/components/layout/site-header.tsx
+@@ -1,10 +1,11 @@
+-import { Globe2, Menu, Moon, Sun, X } from 'lucide-react'
++import { Globe2, Menu, Moon, Sun, UserRound, X } from 'lucide-react'
+ import { useEffect, useState, type ReactNode } from 'react'
+ import { useTranslation } from 'react-i18next'
+ 
+ import { LanguageMenu } from '@/components/layout/language-menu'
+ import { Button } from '@/components/ui/button'
+ import { navItems } from '@/data/site'
++import { openScreen, useBooking } from '@/features/booking/booking'
+ import type { Theme } from '@/hooks/use-theme'
+ import { languages, type LanguageCode } from '@/i18n'
+ import type { DrawerSide } from '@/lib/locale'
+@@ -28,6 +29,7 @@ export function SiteHeader({
+   managerActions,
+ }: SiteHeaderProps) {
+   const { t, i18n } = useTranslation()
++  const { member } = useBooking()
+   const [isScrolled, setIsScrolled] = useState(false)
+   const currentLanguage = (i18n.resolvedLanguage ?? i18n.language ?? 'he').split('-')[0] as LanguageCode
+ 
+@@ -56,6 +58,10 @@ export function SiteHeader({
+         dir="ltr"
+       >
+         <div className="mx-auto flex h-16 items-center justify-between px-6">
++          <button type="button" className="account-entry" aria-label={member ? t('booking.account') : undefined} onClick={() => openScreen(member ? 'profile' : 'auth')}>
++            <UserRound className="size-4" aria-hidden="true" />
++            <bdi>{member ? t('booking.greeting') : t('booking.signIn')}</bdi>
++          </button>
+           <a href="#home" className="font-display text-xl font-bold uppercase tracking-[0.42em]">
+             {t('brand')}
+           </a>
+@@ -138,6 +144,12 @@ export function SiteHeader({
+                 </a>
+               ))}
+             </nav>
++            <div className="grid gap-1 px-4 pb-4">
++              <a href="#timetable" className="menu-extra" onClick={() => onMenuOpenChange(false)}>{t('booking.timetable')}</a>
++              {([[member ? 'profile' : 'auth', member ? 'account' : 'signIn'], ['pricing', 'pricing'], ['health', 'health'], ['terms', 'terms']] as const).map(([screen, label]) => (
++                <button key={screen} type="button" className="menu-extra" onClick={() => openScreen(screen)}>{t(`booking.${label}`)}</button>
++              ))}
++            </div>
+             {managerActions}
+ 
+             <div className="grid gap-3 border-t border-border p-4">
+diff --git a/src/components/lessons/lesson-card.tsx b/src/components/lessons/lesson-card.tsx
+index cfb570c..3d06614 100644
+--- a/src/components/lessons/lesson-card.tsx
++++ b/src/components/lessons/lesson-card.tsx
+@@ -1,7 +1,9 @@
+-import { ArrowRight, Clock, MapPin } from 'lucide-react'
++import { ArrowRight, MapPin } from 'lucide-react'
+ import { useTranslation } from 'react-i18next'
+ 
+ import type { Lesson } from '@/data/site'
++import { dayMonth, useBooking, weekday } from '@/features/booking/booking'
++import { Places, SessionAction } from '@/features/booking/session-action'
+ 
+ type LessonCardProps = {
+   lesson: Lesson
+@@ -51,51 +53,63 @@ export function LessonCard({ lesson, index }: LessonCardProps) {
+     )
+   }
+ 
+-  const regularLesson = lesson
+-  const location = t(`locations.${regularLesson.location}`)
+-  const style = t(`lessonStyles.${regularLesson.style}`)
+-  const styleSubtitle = t(`lessonStyleSubtitles.${regularLesson.styleSubtitle}`)
++  return <BookableTicket lesson={lesson} />
++}
++
++// Ticket: a stub (the next date) torn off by a perforated line, then one bookable row per class time.
++function BookableTicket({ lesson }: { lesson: Extract<Lesson, { style: string }> }) {
++  const { t, i18n } = useTranslation()
++  const { sessions } = useBooking()
++  const language = i18n.resolvedLanguage ?? 'he'
++  const upcoming = sessions.filter((session) => session.lessonId === lesson.id)
++  const nearest = upcoming.filter((session) => session.date === upcoming[0].date)
++  const style = t(`lessonStyles.${lesson.style}`)
++  const outside = upcoming.some((session) => session.outsideUrl)
+ 
+-  // Ticket: a stub (date, or weekday for recurring classes) torn off by a perforated line,
+-  // and the admission details beside it.
+   return (
+-    <a
++    <article
+       data-feedback-section="lessons"
+-      data-feedback-label={`${style} — ${'day' in regularLesson ? t(`lessonDays.${regularLesson.day}`) : regularLesson.date}`}
++      data-feedback-label={style}
+       data-feedback-lesson={lesson.id}
+-      href={regularLesson.signupUrl}
+-      target="_blank"
+-      rel="noreferrer"
+-      className="group grid w-full grid-cols-[5.25rem_minmax(0,1fr)] rounded-xl border border-border/80 bg-card/80 text-start shadow-[0_14px_40px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-0.5 hover:border-accent-foreground/60 dark:bg-card/45"
++      className="grid w-full grid-cols-[5.25rem_minmax(0,1fr)] rounded-xl border border-border/80 bg-card/80 text-start shadow-[0_14px_40px_rgba(0,0,0,0.08)] dark:bg-card/45"
+     >
+-      <span className="ticket-stub relative flex flex-col items-center justify-center border-e border-dashed border-border px-2 py-5 text-center font-display">
+-        {'day' in regularLesson ? (
+-          <span className="text-sm font-bold uppercase leading-tight tracking-[0.06em]">{t(`lessonDays.${regularLesson.day}`)}</span>
+-        ) : (
+-          // One line: day in the foreground colour, ".month" in accent.
++      <div className="ticket-stub relative flex flex-col items-center justify-center gap-2 border-e border-dashed border-border px-2 py-5 text-center font-display">
++        {nearest.length > 0 && (
+           <span dir="ltr" className="whitespace-nowrap text-[1.75rem] font-bold leading-none">
+-            {regularLesson.date.split('.')[0]}
+-            <span className="text-accent-foreground">.{regularLesson.date.split('.')[1]}</span>
++            {dayMonth(nearest[0].date).day}
++            <span className="text-accent-foreground">.{dayMonth(nearest[0].date).month}</span>
+           </span>
+         )}
+-      </span>
+-
+-      <span className="flex min-w-0 flex-col gap-1.5 px-4 py-4">
+-        <span className="flex items-center gap-1.5 font-display text-[0.72rem] font-bold tracking-[0.12em] text-accent-foreground">
+-          <Clock className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+-          {regularLesson.time}
++        <span className="text-sm font-bold leading-tight">
++          {'day' in lesson ? t(`lessonDays.${lesson.day}`) : nearest.length > 0 && weekday(nearest[0].date, language)}
+         </span>
+-        <span className="font-display text-xl font-bold uppercase leading-tight tracking-[0.04em] text-foreground">{style}</span>
+-        <span className="text-sm font-bold leading-5 text-foreground/75">{styleSubtitle}</span>
+-        <span className="mt-1 flex items-start gap-1.5 text-xs font-semibold leading-5 text-muted-foreground">
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-1.5 px-4 py-4">
++        <h3 className="font-display text-xl font-bold uppercase leading-tight tracking-[0.04em]">{style}</h3>
++        <p className="text-sm font-bold leading-5 text-foreground/75">{t(`lessonStyleSubtitles.${lesson.styleSubtitle}`)}</p>
++        <p className="flex items-start gap-1.5 text-sm font-semibold leading-5 text-muted-foreground">
+           <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+-          {location}
+-        </span>
+-        <span className="mt-2 inline-flex items-center gap-1.5 self-end font-display text-xs font-bold uppercase tracking-[0.16em] text-accent-foreground">
+-          {t('lessons.signupCta')}
+-          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" strokeWidth={2.4} aria-hidden="true" />
+-        </span>
+-      </span>
+-    </a>
++          {t(`locations.${lesson.location}`)}
++        </p>
++        {nearest.length === 0 && <p className="mt-2 border-t border-border pt-3 text-sm font-semibold">{t('booking.emptyTitle')}</p>}
++        {nearest.map((session) => (
++          <div key={session.id} className="mt-2 border-t border-border pt-3">
++            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
++              <p className="grid">
++                <span dir="ltr" className="font-display text-lg font-bold leading-tight text-accent-foreground">{session.start} - {session.end}</span>
++                <Places session={session} />
++              </p>
++              <span className="ms-auto"><SessionAction session={session} /></span>
++            </div>
++          </div>
++        ))}
++        {!outside && (
++          <a href={lesson.signupUrl} target="_blank" rel="noreferrer" className="quiet-link mt-1 border-t border-border">
++            {t('day' in lesson ? 'booking.club' : 'booking.ask')}
++          </a>
++        )}
++      </div>
++    </article>
+   )
+ }
+diff --git a/src/components/lessons/lesson-videos.tsx b/src/components/lessons/lesson-videos.tsx
+index 897de16..8cced3b 100644
+--- a/src/components/lessons/lesson-videos.tsx
++++ b/src/components/lessons/lesson-videos.tsx
+@@ -20,7 +20,7 @@ type LessonVideosProps = {
+ export function LessonVideos({ id, label, videos }: LessonVideosProps) {
+ 	const [open, setOpen] = useState(true);
+ 	const panelId = `${id}-videos`;
+-	const assetBase = import.meta.env.BASE_URL;
++	const assetBase = "https://edendafnadance.info/"; // mockup only: the files stay on the live site
+ 
+ 	// One video plays at a time across the page.
+ 	function handlePlay(event: SyntheticEvent<HTMLVideoElement>) {
+diff --git a/src/components/sections/hero-section.tsx b/src/components/sections/hero-section.tsx
+index 642cc97..8bd1937 100644
+--- a/src/components/sections/hero-section.tsx
++++ b/src/components/sections/hero-section.tsx
+@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
+ import type { CSSProperties } from 'react'
+ 
+ import { lessonGroups } from '@/data/site'
++import { HeroTicket } from '@/features/booking/hero-ticket'
+ import type { Theme } from '@/hooks/use-theme'
+ import { cn } from '@/lib/utils'
+ 
+@@ -33,20 +34,19 @@ export function HeroSection({ theme }: HeroSectionProps) {
+   const nameLine = [t('hero.noLimits'), t('hero.just')].filter(Boolean).join(' ')
+   const headingClassName = cn(
+     'font-display font-bold uppercase leading-[0.92] tracking-[-0.035em]',
+-    'text-[3.45rem]',
++    'text-[3.1rem]',
+   )
+   const headingWrapperClassName = cn(
+     'ltr:text-left rtl:ms-auto rtl:text-right',
+-    'max-w-[30rem]',
+   )
+   const movementLineClassName = cn(
+     'brush-text leading-[0.75] text-accent-foreground',
+-    'text-[3.25rem]',
++    'text-[2.9rem]',
+   )
+ 
+   return (
+-    <section id="home" data-feedback-section="home" data-feedback-label={t('nav.home')} className="relative flex min-h-[700px] items-start overflow-visible px-7 pb-0 pt-52">
+-      <div className="absolute inset-0 z-0 overflow-hidden">
++    <section id="home" data-feedback-section="home" data-feedback-label={t('nav.home')} className="relative flex items-start overflow-visible px-5 pb-40 pt-40">
++      <div className="absolute inset-x-0 top-0 z-0 h-[700px] overflow-hidden">
+         <img
+           src={`${assetBase}assets/${theme === 'dark' ? 'image_1.jpg' : 'image_3.jpg'}`}
+           alt=""
+@@ -58,13 +58,13 @@ export function HeroSection({ theme }: HeroSectionProps) {
+         />
+         <div className="absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(250,248,245,0.97)_0%,rgba(250,248,245,0.52)_34%,rgba(250,248,245,0.02)_68%),linear-gradient(180deg,rgba(250,248,245,0)_0%,rgba(250,248,245,0)_42%,rgba(250,248,245,0.82)_67%,rgba(250,248,245,1)_80%,rgba(250,248,245,1)_100%)] rtl:bg-[linear-gradient(270deg,rgba(250,248,245,0.97)_0%,rgba(250,248,245,0.52)_34%,rgba(250,248,245,0.02)_68%),linear-gradient(180deg,rgba(250,248,245,0)_0%,rgba(250,248,245,0)_42%,rgba(250,248,245,0.82)_67%,rgba(250,248,245,1)_80%,rgba(250,248,245,1)_100%)] dark:bg-[linear-gradient(90deg,rgba(0,0,0,0.96)_0%,rgba(0,0,0,0.48)_34%,rgba(0,0,0,0.04)_70%),linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_42%,rgba(0,0,0,0.86)_67%,rgba(0,0,0,1)_80%,rgba(0,0,0,1)_100%)] dark:rtl:bg-[linear-gradient(270deg,rgba(0,0,0,0.96)_0%,rgba(0,0,0,0.48)_34%,rgba(0,0,0,0.04)_70%),linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_42%,rgba(0,0,0,0.86)_67%,rgba(0,0,0,1)_80%,rgba(0,0,0,1)_100%)]" />
+       </div>
+-      <div className="absolute inset-x-0 bottom-0 z-[2] h-64 bg-gradient-to-b from-transparent via-background to-background" />
++      <div className="absolute inset-x-0 top-[444px] z-[2] h-64 bg-gradient-to-b from-transparent via-background to-background" />
+       <div className="absolute inset-x-0 -bottom-44 z-[2] h-44 bg-background" />
+ 
+       <div className="relative z-10 w-full">
+         <div className={headingWrapperClassName}>
+           <h1 className={headingClassName}>
+-            <span className="whitespace-nowrap">{nameLine}</span>
++            <span className="rtl:whitespace-nowrap">{nameLine}</span>
+             <br />
+             <span className="mt-1 block">
+               {movementLines.map((line) => (
+@@ -74,9 +74,12 @@ export function HeroSection({ theme }: HeroSectionProps) {
+               ))}
+             </span>
+           </h1>
++        </div>
++        <HeroTicket />
++        <div>
+           {/* Quick jumps into each lesson group: on a long single column these beat a nav bar. */}
+           {/* One line on every width: tightened to fit, and swipeable edge to edge if a language runs long. */}
+-          <nav className="-mx-7 mt-9 flex gap-1 overflow-x-auto px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={t('nav.lessons')}>
++          <nav className="-mx-5 mt-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={t('nav.lessons')}>
+             {lessonGroups.map((group) => (
+               <a
+                 key={group.id}
+diff --git a/src/components/sections/lessons-section.tsx b/src/components/sections/lessons-section.tsx
+index 7359a7e..ced8369 100644
+--- a/src/components/sections/lessons-section.tsx
++++ b/src/components/sections/lessons-section.tsx
+@@ -8,6 +8,7 @@ import { Marquee } from '@/components/ui/marquee'
+ import { Reveal } from '@/components/ui/reveal'
+ import { SectionHeading } from '@/components/ui/section-heading'
+ import { lessonGroups } from '@/data/site'
++import { Timetable } from '@/features/booking/timetable'
+ 
+ // Untranslated style terms, so the band reads the same in every language.
+ const marqueeItems = ['VOGUE NEW WAY', 'HIP-HOP', 'BALLROOM', 'WORKSHOPS'] as const
+@@ -23,6 +24,7 @@ export function LessonsSection() {
+       />
+ 
+       <div className="mt-14 grid gap-16 px-5">
++        <Timetable />
+         {lessonGroups.map((group, groupIndex) => {
+           const groupTitle = t(`lessons.groups.${group.id}`)
+           const videoLabel = t(`lessons.videosCtaOverrides.${group.id}`, { defaultValue: t('lessons.videosCta', { title: groupTitle }) })
+@@ -30,7 +32,7 @@ export function LessonsSection() {
+           return (
+             <div key={group.id} id={`group-${group.id}`} data-feedback-section={`group-${group.id}`} data-feedback-label={groupTitle} className="scroll-mt-20">
+               <Reveal>
+-                <SectionHeading index={groupIndex + 1} title={groupTitle} />
++                <SectionHeading index={groupIndex + 2} title={groupTitle} />
+               </Reveal>
+               <div className="grid gap-3.5">
+                 {group.lessons.map((lesson, index) => (
+@@ -56,7 +58,7 @@ export function LessonsSection() {
+           )
+         })}
+ 
+-        <LessonFit index={lessonGroups.length + 1} />
++        <LessonFit index={lessonGroups.length + 2} />
+       </div>
+     </section>
+   )
+diff --git a/src/components/sections/private-lesson-section.tsx b/src/components/sections/private-lesson-section.tsx
+index be2f866..3137bed 100644
+--- a/src/components/sections/private-lesson-section.tsx
++++ b/src/components/sections/private-lesson-section.tsx
+@@ -6,7 +6,7 @@ import { SectionHeading } from '@/components/ui/section-heading'
+ import { lessonGroups } from '@/data/site'
+ 
+ // Section numbering continues after the lesson groups and the "who is this for" spread.
+-const sectionIndex = lessonGroups.length + 2
++const sectionIndex = lessonGroups.length + 3
+ 
+ export function PrivateLessonSection() {
+   const { t } = useTranslation()
+diff --git a/src/features/booking/booking.tsx b/src/features/booking/booking.tsx
+new file mode 100644
+index 0000000..101b37e
+--- /dev/null
++++ b/src/features/booking/booking.tsx
+@@ -0,0 +1,85 @@
++/* Mockup data and state. The real build reads sessions, places and registrations from ClassKit. */
++import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
++
++export type SessionStatus = 'open' | 'pending' | 'booked' | 'full'
++export type Session = {
++  id: string
++  lessonId: string
++  date: string
++  start: string
++  end: string
++  style: string
++  location: string
++  left: number
++  /** Someone else sells the ticket, so registration stays on their site. */
++  outsideUrl?: string
++}
++
++const params = new URLSearchParams(window.location.search)
++export const today = '2026-12-27'
++const ramatGanUrl = 'https://ramat-gan.smarticket.co.il/%D7%A1%D7%93%D7%A0%D7%AA_Vogue_New_Way/?id=4726'
++
++const hipHop = (date: string, start: string, end: string, left: number): Session => ({
++  id: `${date}-${start}`, lessonId: 'hip-hop-wednesdays-shenkin', date, start, end, left, style: 'openHipHopClass', location: 'shenkin17TelAviv',
++})
++
++const allSessions: Session[] = [
++  hipHop('2026-12-30', '18:30', '19:30', 5),
++  hipHop('2026-12-30', '19:30', '20:30', 0),
++  { id: 'bestreet', lessonId: 'vogue-workshop-6-12', date: '2027-01-03', start: '19:45', end: '21:00', left: 10, style: 'vogueDanceWorkshop', location: 'ginzburg3BeStreet' },
++  hipHop('2027-01-06', '18:30', '19:30', 10),
++  hipHop('2027-01-06', '19:30', '20:30', 7),
++  hipHop('2027-01-13', '18:30', '19:30', 14),
++  hipHop('2027-01-13', '19:30', '20:30', 12),
++  { id: 'ramat-gan', lessonId: 'vogue-workshop-25-12', date: '2027-01-15', start: '13:00', end: '14:30', left: 18, style: 'vogueDanceWorkshop', location: 'bialik25StudioNaim', outsideUrl: ramatGanUrl },
++]
++
++/** Opens another screen of the mockup shell. */
++export function openScreen(screen: string) {
++  if (window.parent !== window) window.parent.postMessage({ go: screen }, window.location.origin)
++  else window.location.assign(`../index.html#${screen}`)
++}
++
++type Booking = {
++  member: { left: number; total: number } | null
++  sessions: Session[]
++  statusOf: (session: Session) => SessionStatus
++  register: (session: Session) => void
++  cancel: (session: Session) => void
++}
++
++const BookingContext = createContext<Booking | null>(null)
++
++export function BookingProvider({ children }: { children: ReactNode }) {
++  const signedIn = params.has('member')
++  const [mine, setMine] = useState<Record<string, 'pending' | 'booked'>>(
++    signedIn ? { bestreet: 'booked', '2027-01-06-18:30': 'pending' } : {},
++  )
++  const value = useMemo<Booking>(() => ({
++    member: signedIn ? { left: 5, total: 10 } : null,
++    sessions: params.has('empty') ? [] : allSessions,
++    statusOf: (session) => mine[session.id] ?? (session.left === 0 ? 'full' : 'open'),
++    register: (session) => (signedIn ? setMine((all) => ({ ...all, [session.id]: 'pending' })) : openScreen('auth')),
++    cancel: (session) => setMine(({ [session.id]: _gone, ...rest }) => rest),
++  }), [mine, signedIn])
++
++  return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>
++}
++
++export function useBooking() {
++  const booking = useContext(BookingContext)
++  if (!booking) throw new Error('Missing BookingProvider')
++  return booking
++}
++
++export const dayMonth = (date: string) => {
++  const [, month, day] = date.split('-').map(Number)
++  return { day, month }
++}
++export const weekday = (date: string, language: string, width: 'long' | 'narrow' = 'long') =>
++  new Intl.DateTimeFormat(language, { weekday: width, timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
++export const addDays = (date: string, days: number) => {
++  const next = new Date(`${date}T12:00:00Z`)
++  next.setUTCDate(next.getUTCDate() + days)
++  return next.toISOString().slice(0, 10)
++}
+diff --git a/src/features/booking/hero-ticket.tsx b/src/features/booking/hero-ticket.tsx
+new file mode 100644
+index 0000000..aff1412
+--- /dev/null
++++ b/src/features/booking/hero-ticket.tsx
+@@ -0,0 +1,67 @@
++import { useTranslation } from 'react-i18next'
++
++import { dayMonth, openScreen, useBooking, weekday } from '@/features/booking/booking'
++import { lessonGroups } from '@/data/site'
++
++export function HeroTicket() {
++  const { t, i18n } = useTranslation()
++  const { member, sessions, statusOf, register } = useBooking()
++  const language = i18n.resolvedLanguage ?? 'he'
++  const booked = sessions.find((session) => statusOf(session) === 'booked')
++  const session = booked ?? sessions.find((candidate) => statusOf(candidate) === 'open' && !candidate.outsideUrl)
++
++  if (!session)
++    return (
++      <div className="admit admit-plain mt-8 p-5">
++        <p className="font-display text-xl font-bold leading-tight">{t('booking.emptyTitle')}</p>
++        <p className="mt-1 text-sm font-semibold">{t('booking.emptyBody')}</p>
++        <a className="admit-button mt-4" href={lessonGroups[0].notice.href} target="_blank" rel="noreferrer">{t('booking.emptyCta')}</a>
++      </div>
++    )
++
++  const { day, month } = dayMonth(session.date)
++  return (
++    <div className="mt-8">
++      <article className="admit grid grid-cols-[6.5rem_minmax(0,1fr)]" aria-label={t(booked ? 'booking.yourNext' : 'booking.next')}>
++        <div className="flex flex-col items-center justify-center border-e-2 border-dashed border-black/35 px-2 text-center font-display font-bold">
++          <span className="text-[3.4rem] leading-[0.9] tracking-[-0.04em]">{day}</span>
++          <span className="mt-1 text-lg leading-none">{new Intl.DateTimeFormat(language, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, month - 1, 15)))}</span>
++          <span className="mt-1.5 text-xs">{weekday(session.date, language)}</span>
++        </div>
++        <div className="min-w-0 px-4 py-4">
++          <p className="text-sm font-bold">{t(booked ? 'booking.yourNext' : 'booking.next')}</p>
++          <p className="mt-0.5 font-display text-[1.45rem] font-bold uppercase leading-tight">{t(`lessonStyles.${session.style}`)}</p>
++          <p className="mt-1 text-sm font-semibold leading-5">
++            <span dir="ltr" className="inline-block font-bold">{session.start} - {session.end}</span>
++            <br />
++            {t(`locations.${session.location}`)}
++          </p>
++          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
++            {booked ? (
++              <>
++                <span className="stamp stamp-ink">{t('booking.booked')}</span>
++                <button type="button" className="admit-link" onClick={() => openScreen('profile')}>{t('booking.manage')}</button>
++              </>
++            ) : (
++              <>
++                <button type="button" className="admit-button" onClick={() => register(session)}>{t('booking.registerNext')}</button>
++                <span className="text-sm font-bold">{t('booking.places', { count: session.left })}</span>
++              </>
++            )}
++          </div>
++        </div>
++      </article>
++
++      {member && (
++        <button type="button" onClick={() => openScreen('profile')} className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 text-start">
++          <span className="text-sm font-bold">{t('booking.entriesLeft', { left: member.left, total: member.total })}</span>
++          <span className="flex gap-1.5" aria-hidden="true">
++            {Array.from({ length: member.total }, (_, index) => (
++              <span key={index} className={`size-3 rounded-full border border-accent-foreground ${index < member.left ? 'bg-accent-foreground' : ''}`} />
++            ))}
++          </span>
++        </button>
++      )}
++    </div>
++  )
++}
+diff --git a/src/features/booking/session-action.tsx b/src/features/booking/session-action.tsx
+new file mode 100644
+index 0000000..71a4e7a
+--- /dev/null
++++ b/src/features/booking/session-action.tsx
+@@ -0,0 +1,37 @@
++import { ArrowUpRight } from 'lucide-react'
++import { useTranslation } from 'react-i18next'
++
++import { useBooking, type Session } from '@/features/booking/booking'
++
++export function Places({ session }: { session: Session }) {
++  const { t } = useTranslation()
++  const { statusOf } = useBooking()
++  if (session.outsideUrl || statusOf(session) !== 'open') return null
++  return <span className="text-sm font-semibold text-muted-foreground">{t('booking.places', { count: session.left })}</span>
++}
++
++/** The one control a class shows: register, buy elsewhere, or where the registration stands. */
++export function SessionAction({ session }: { session: Session }) {
++  const { t } = useTranslation()
++  const { statusOf, register, cancel } = useBooking()
++  const status = statusOf(session)
++
++  if (session.outsideUrl)
++    return (
++      <a href={session.outsideUrl} target="_blank" rel="noreferrer" className="book-button book-button-line">
++        {t('booking.buyOutside')}
++        <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
++      </a>
++    )
++  if (status === 'open')
++    return <button type="button" className="book-button" onClick={() => register(session)}>{t('booking.register')}</button>
++  if (status === 'full') return <span className="text-sm font-bold text-muted-foreground">{t('booking.full')}</span>
++  return (
++    <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
++      <button type="button" className="min-h-11 text-sm font-semibold text-muted-foreground underline underline-offset-4" onClick={() => cancel(session)}>
++        {t('booking.cancel')}
++      </button>
++      <span role="status" className={`stamp ${status === 'pending' ? 'stamp-pending' : ''}`}>{t(`booking.${status}`)}</span>
++    </span>
++  )
++}
+diff --git a/src/features/booking/timetable.tsx b/src/features/booking/timetable.tsx
+new file mode 100644
+index 0000000..9c90194
+--- /dev/null
++++ b/src/features/booking/timetable.tsx
+@@ -0,0 +1,86 @@
++import { ChevronLeft, ChevronRight } from 'lucide-react'
++import { useState } from 'react'
++import { useTranslation } from 'react-i18next'
++
++import { SectionHeading } from '@/components/ui/section-heading'
++import { addDays, dayMonth, today, useBooking, weekday } from '@/features/booking/booking'
++import { Places, SessionAction } from '@/features/booking/session-action'
++
++const lastWeek = 2
++const short = (date: string) => { const { day, month } = dayMonth(date); return `${day}.${month}` }
++
++export function Timetable() {
++  const { t, i18n } = useTranslation()
++  const { sessions } = useBooking()
++  const [week, setWeek] = useState(0)
++  const [chosen, setChosen] = useState<string | null>(null)
++  const language = i18n.resolvedLanguage ?? 'he'
++  const days = Array.from({ length: 7 }, (_, index) => addDays(today, week * 7 + index))
++  const on = (date: string) => sessions.filter((session) => session.date === date)
++  const shown = days.filter((date) => on(date).length > 0 && (!chosen || chosen === date))
++  const turn = (step: number) => { setWeek(week + step); setChosen(null) }
++
++  return (
++    <div id="timetable" className="scroll-mt-20" data-feedback-section="timetable" data-feedback-label={t('booking.timetable')}>
++      <SectionHeading index={1} title={t('booking.timetable')} />
++
++      <div className="flex items-center justify-between">
++        <button type="button" className="week-turn" disabled={week === 0} aria-label={t('booking.previousWeek')} onClick={() => turn(-1)}>
++          <ChevronLeft className="size-5 rtl:-scale-x-100" />
++        </button>
++        <p className="font-display text-lg font-bold" aria-live="polite">
++          {week === 0 ? t('booking.thisWeek') : week === 1 ? t('booking.nextWeek') : <bdi dir="ltr">{short(days[0])} - {short(days[6])}</bdi>}
++        </p>
++        <button type="button" className="week-turn" disabled={week === lastWeek} aria-label={t('booking.followingWeek')} onClick={() => turn(1)}>
++          <ChevronRight className="size-5 rtl:-scale-x-100" />
++        </button>
++      </div>
++
++      <div className="mt-3 grid grid-cols-7 gap-1">
++        {days.map((date) => {
++          const has = on(date).length > 0
++          return (
++            <button
++              key={date}
++              type="button"
++              disabled={!has}
++              aria-pressed={chosen === date}
++              aria-label={`${weekday(date, language)} ${short(date)}`}
++              onClick={() => setChosen(chosen === date ? null : date)}
++              className={`day ${has ? 'day-has' : ''} ${chosen === date ? 'day-chosen' : ''}`}
++            >
++              <span className="text-xs font-semibold">{weekday(date, language, 'narrow')}</span>
++              <span className="font-display text-xl font-bold leading-none">{dayMonth(date).day}</span>
++            </button>
++          )
++        })}
++      </div>
++
++      {shown.length === 0 && <p className="mt-6 text-base font-semibold text-muted-foreground">{t('booking.emptyTitle')}</p>}
++      {shown.map((date) => (
++        <div key={date} className="mt-6">
++          <h3 className="font-display text-lg font-bold text-accent-foreground">
++            {weekday(date, language)}, <bdi dir="ltr">{short(date)}</bdi>
++          </h3>
++          <ul className="mt-1">
++            {on(date).map((session) => (
++              <li key={session.id} className="border-b border-border py-3.5">
++                <div className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-3">
++                  <span className="font-display text-xl font-bold leading-7">{session.start}</span>
++                  <div className="min-w-0">
++                    <p className="font-display text-lg font-bold uppercase leading-7">{t(`lessonStyles.${session.style}`)}</p>
++                    <p className="text-sm font-semibold leading-5 text-muted-foreground">{t(`locations.${session.location}`)}</p>
++                    <div className="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-2">
++                      <Places session={session} />
++                      <span className="ms-auto"><SessionAction session={session} /></span>
++                    </div>
++                  </div>
++                </div>
++              </li>
++            ))}
++          </ul>
++        </div>
++      ))}
++    </div>
++  )
++}
+diff --git a/src/i18n.ts b/src/i18n.ts
+index f0ea254..9d93594 100644
+--- a/src/i18n.ts
++++ b/src/i18n.ts
+@@ -13,6 +13,7 @@ export type LanguageCode = (typeof languages)[number]['code']
+ const resources = {
+ 	he: {
+ 		translation: {
++			booking: {"signIn": "התחברות", "account": "האזור האישי", "greeting": "היי, נועה", "next": "השיעור הקרוב", "yourNext": "השיעור הבא שלך", "register": "הרשמה", "registerNext": "הרשמה", "cancel": "ביטול הרשמה", "pending": "ממתין לאישור", "booked": "ההרשמה אושרה", "full": "השיעור מלא", "buyOutside": "לרכישת כרטיס", "manage": "לאזור האישי", "entriesLeft": "נותרו {{left}} כניסות מתוך {{total}}", "timetable": "מערכת שיעורים", "thisWeek": "השבוע", "nextWeek": "שבוע הבא", "previousWeek": "לשבוע הקודם", "followingWeek": "לשבוע הבא", "everyWeek": "כל שבוע", "nearest": "המועד הקרוב", "emptyTitle": "עוד אין שיעורים פתוחים להרשמה", "emptyBody": "מועדים חדשים מתפרסמים קודם בקבוצת הוואטסאפ.", "emptyCta": "להצטרפות לקבוצה", "ask": "שאלה בוואטסאפ", "club": "לאתר Hip‑Hop Club", "pricing": "מחירון", "terms": "תנאי שימוש", "health": "הצהרת בריאות", "places_one": "נותר מקום אחד", "places_two": "נותרו 2 מקומות", "places_many": "נותרו {{count}} מקומות", "places_other": "נותרו {{count}} מקומות"},
+ 			feedback: {
+ 				"myRequests": "הבקשות שלי",
+ 				"addFiles": "הוספת קבצים",
+@@ -156,6 +157,7 @@ const resources = {
+ 			},
+ 			// Card copy writes "Hip\u2011Hop" (non-breaking hyphen) so narrow cards never split the brand name.
+ 			lessonStyles: {
++				openHipHopClass: "שיעור Hip‑Hop פתוח",
+ 				techniqueWorkshop: "סדנת טכניקה",
+ 				vogueDanceWorkshop: "סדנת ריקוד Vogue",
+ 				openHipHopClasses: "שיעורי Hip\u2011Hop פתוחים",
+@@ -203,6 +205,7 @@ const resources = {
+ 	},
+ 	en: {
+ 		translation: {
++			booking: {"signIn": "Sign in", "account": "My account", "greeting": "Hi, Noa", "next": "Next class", "yourNext": "Your next class", "register": "Register", "registerNext": "Register", "cancel": "Cancel registration", "pending": "Awaiting approval", "booked": "Registered", "full": "Class is full", "buyOutside": "Buy a ticket", "manage": "My account", "entriesLeft": "{{left}} of {{total}} entries left", "timetable": "Timetable", "thisWeek": "This week", "nextWeek": "Next week", "previousWeek": "Previous week", "followingWeek": "Next week", "everyWeek": "Every week", "nearest": "Next date", "emptyTitle": "No classes are open for registration yet", "emptyBody": "New dates are posted in the WhatsApp group first.", "emptyCta": "Join the group", "ask": "Ask on WhatsApp", "club": "Hip‑Hop Club site", "pricing": "Pricing", "terms": "Terms of use", "health": "Health declaration", "places_one": "1 place left", "places_other": "{{count}} places left"},
+ 			feedback: {
+ 				"myRequests": "My requests",
+ 				"addFiles": "Add files",
+@@ -343,6 +346,7 @@ const resources = {
+ 				ginzburg3BeStreet: "BeStreet, 3 Ginzburg St, Rishon LeZion",
+ 			},
+ 			lessonStyles: {
++				openHipHopClass: "Open Hip‑Hop class",
+ 				techniqueWorkshop: "Technique Workshop",
+ 				vogueDanceWorkshop: "Vogue Dance Workshop",
+ 				openHipHopClasses: "Open Hip\u2011Hop Classes",
+@@ -389,6 +393,7 @@ const resources = {
+ 	},
+ 	ru: {
+ 		translation: {
++			booking: {"signIn": "Войти", "account": "Личный кабинет", "greeting": "Привет, Ноа", "next": "Ближайшее занятие", "yourNext": "Ваше следующее занятие", "register": "Записаться", "registerNext": "Записаться", "cancel": "Отменить запись", "pending": "Ждёт подтверждения", "booked": "Вы записаны", "full": "Мест нет", "buyOutside": "Купить билет", "manage": "Личный кабинет", "entriesLeft": "Осталось {{left}} из {{total}} посещений", "timetable": "Расписание", "thisWeek": "Эта неделя", "nextWeek": "Следующая неделя", "previousWeek": "Предыдущая неделя", "followingWeek": "Следующая неделя", "everyWeek": "Каждую неделю", "nearest": "Ближайшая дата", "emptyTitle": "Запись на занятия пока не открыта", "emptyBody": "Новые даты сначала появляются в группе WhatsApp.", "emptyCta": "Вступить в группу", "ask": "Спросить в WhatsApp", "club": "Сайт Hip‑Hop Club", "pricing": "Цены", "terms": "Условия использования", "health": "Декларация о здоровье", "places_one": "Осталось {{count}} место", "places_few": "Осталось {{count}} места", "places_many": "Осталось {{count}} мест", "places_other": "Осталось {{count}} мест"},
+ 			feedback: {
+ 				"myRequests": "Мои запросы",
+ 				"addFiles": "Добавить файлы",
+@@ -529,6 +534,7 @@ const resources = {
+ 				ginzburg3BeStreet: "BeStreet, Гинцбург 3, Ришон-ле-Цион",
+ 			},
+ 			lessonStyles: {
++				openHipHopClass: "Открытое занятие Hip‑Hop",
+ 				techniqueWorkshop: "Воркшоп по технике",
+ 				vogueDanceWorkshop: "Танцевальный воркшоп Vogue",
+ 				openHipHopClasses: "Открытые занятия Hip\u2011Hop",
+diff --git a/src/index.css b/src/index.css
+index 4fcaef0..132a993 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -304,3 +304,82 @@ body::after {
+   outline-offset: -2px;
+ }
+ .feedback-picking [data-feedback-section]:has([data-feedback-section]:hover) { outline: none; }
++
++/* Booking. The hero ticket is the one solid block of accent on the page. */
++.admit {
++  --ink: oklch(0.16 0 0);
++  --cut: calc(100% - 6.5rem);
++  background: var(--accent-foreground);
++  color: var(--ink);
++  border-radius: 0.4rem;
++  transform: rotate(-1.5deg);
++  mask:
++    radial-gradient(circle 0.65rem at var(--cut) 0, #0000 97%, #000),
++    radial-gradient(circle 0.65rem at var(--cut) 100%, #0000 97%, #000);
++  mask-composite: intersect;
++}
++[dir="ltr"] .admit { --cut: 6.5rem; }
++.admit-plain { mask: none; }
++.admit-button {
++  display: inline-flex;
++  min-height: 2.75rem;
++  align-items: center;
++  padding: 0 1.1rem;
++  background: var(--ink);
++  color: oklch(0.98 0 0);
++  border-radius: 0.25rem;
++  font-weight: 700;
++  cursor: pointer;
++}
++.admit-link { min-height: 2.75rem; font-size: 0.875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
++.book-button {
++  display: inline-flex;
++  min-height: 2.75rem;
++  align-items: center;
++  gap: 0.4rem;
++  padding: 0 1.25rem;
++  background: var(--accent-foreground);
++  color: oklch(0.16 0 0);
++  border: 1.5px solid var(--accent-foreground);
++  border-radius: 0.25rem;
++  font-size: 0.95rem;
++  font-weight: 700;
++  cursor: pointer;
++}
++.book-button-line { background: transparent; color: var(--foreground); }
++.stamp {
++  display: inline-block;
++  padding: 0.2rem 0.6rem;
++  border: 2px solid var(--accent-foreground);
++  border-radius: 0.2rem;
++  color: var(--accent-foreground);
++  font-size: 0.95rem;
++  font-weight: 700;
++  transform: rotate(-4deg);
++}
++.stamp-pending { border-style: dashed; color: var(--foreground); }
++.stamp-ink { border-color: var(--ink); color: var(--ink); }
++.account-entry {
++  display: inline-flex;
++  min-height: 2.5rem;
++  align-items: center;
++  gap: 0.45rem;
++  padding: 0 0.9rem;
++  border-radius: 0.25rem;
++  background: color-mix(in oklab, var(--background) 72%, transparent);
++  color: var(--foreground);
++  border: 1.5px solid var(--foreground);
++  font-size: 0.9rem;
++  font-weight: 700;
++  cursor: pointer;
++}
++.week-turn { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; cursor: pointer; }
++.week-turn:disabled { opacity: 0.25; cursor: default; }
++.day { display: grid; min-height: 3.75rem; place-content: center; justify-items: center; gap: 0.35rem; color: var(--muted-foreground); border-bottom: 3px solid transparent; }
++.day-has { color: var(--foreground); border-bottom-color: var(--accent-foreground); cursor: pointer; }
++.day-chosen { background: var(--accent-foreground); color: oklch(0.16 0 0); }
++:is(.admit-button, .admit-link, .book-button, .account-entry, .week-turn, .day):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
++.quiet-link { display: flex; min-height: 2.75rem; align-items: center; color: var(--muted-foreground); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
++.quiet-link:hover { color: var(--foreground); }
++.menu-extra { display: flex; min-height: 2.75rem; align-items: center; padding: 0 0.75rem; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
++.menu-extra:hover { color: var(--accent-foreground); }

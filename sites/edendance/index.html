@@ -91,7 +91,7 @@ label.c input{width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
 <script>
 const $=s=>document.querySelector(s);
 const screens={
- home:["דף הבית",["רגיל","אין שיעורים קרובים"]],
+ home:["דף הבית",["לא מחוברים","מחוברים","אין שיעורים קרובים"]],
  auth:["התחברות והרשמה",["התחברות","הרשמה","הרשמה בלי אישור תנאים","פרטים שגויים"]],
  forgot:["שכחתי סיסמה",["טופס","נשלח"]],
  reset:["בחירת סיסמה חדשה",["טופס","הסיסמאות לא תואמות","הקישור פג","נשמרה"]],
@@ -124,7 +124,7 @@ const classes=[
  {d:"15.1",w:"שישי",n:"סדנת Vogue New Way",t:"13:00 – 14:30",l:L.bi,cap:"2 / 20 רשומים",s:""}
 ];
 const views={
-home:()=>`<iframe class="real" title="דף הבית" src="site/index.html${st===1?"?empty":""}"></iframe>`,
+home:()=>`<iframe class="real" title="דף הבית" src="site/index.html${["","?member","?empty"][st]}"></iframe>`,
 auth:()=>{const up=st===1||st===2;return head("החשבון שלי",up?"יצירת חשבון":"התחברות",up?"חשבון אחד להרשמה לשיעורים ולמעקב אחרי המינוי.":"להרשמה לשיעורים ולאזור האישי.")+
 `<div class="tabs"><button class="${up?"":"on"}" data-st="0">התחברות</button><button class="${up?"on":""}" data-st="1">הרשמה</button></div>
 ${st===3?`<div class="note err" role="alert">האימייל או הסיסמה אינם נכונים.</div>`:""}
@@ -158,7 +158,7 @@ health:()=>doc("הצהרת בריאות","הצהרת הבריאות")
 function doc(t,the){return st===1?head("מסמכים",t)+`<div class="note">${the} עדיין לא פורסמו.</div>`:head("מסמכים · גרסה 1",t)+["כללי","הרשמה וביטולים","אחריות"].map((h,i)=>`<h2 class="s">${i+1}. ${h}</h2><p class="muted">כאן יופיע הנוסח של עדן. זהו טקסט ממלא מקום להמחשת המבנה בלבד.</p>`).join("")}
 function render(){
   const icon=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
-  $("#app").innerHTML=`<header class="top"><a class="d" data-go="home">Eden Dafna Goren</a><div class="icons">
+  $("#app").innerHTML=`<header class="top"><a class="d" data-go="home" data-to="${signedIn()?1:0}">Eden Dafna Goren</a><div class="icons">
   <button class="ib" data-theme aria-label="מצב תצוגה">${icon('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>')}</button>
   <button class="ib d sm" data-toast="עברית · English · Русский" aria-label="שפה">HE</button>
   <button class="ib" data-go="${signedIn()?"profile":"auth"}" aria-label="חשבון">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>')}</button>
@@ -186,7 +186,7 @@ document.addEventListener("click",e=>{
   if(d.open!==undefined)return detail(+d.open);
   if(d.close!==undefined)$("#over").innerHTML="";
   if(d.theme!==undefined){document.documentElement.classList.toggle("dark");render()}
-  if(d.menu!==undefined)sheet(`<nav class="menu"><a data-go="home">בית</a><a data-go="lessons">שיעורים</a><a data-go="pricing">מחירון</a><a data-go="${signedIn()?"profile":"auth"}">${signedIn()?"האזור האישי":"התחברות / הרשמה"}</a><a data-go="terms">תנאי שימוש</a><a data-go="health">הצהרת בריאות</a></nav>${signedIn()?`<button class="btn line w" style="margin-top:18px" data-go="home" data-toast="התנתקת מהחשבון">התנתקות</button>`:""}`);
+  if(d.menu!==undefined)sheet(`<nav class="menu"><a data-go="home" data-to="${signedIn()?1:0}">בית</a><a data-go="lessons">שיעורים</a><a data-go="pricing">מחירון</a><a data-go="${signedIn()?"profile":"auth"}">${signedIn()?"האזור האישי":"התחברות / הרשמה"}</a><a data-go="terms">תנאי שימוש</a><a data-go="health">הצהרת בריאות</a></nav>${signedIn()?`<button class="btn line w" style="margin-top:18px" data-go="home" data-toast="התנתקת מהחשבון">התנתקות</button>`:""}`);
   if(d.registered!==undefined){classes[+d.registered].s="wait";$("#over").innerHTML="";render();toast("הבקשה נשלחה לאישור")}
   if(d.signed!==undefined){$("#health").innerHTML=`<span class="stamp ok">נחתם</span><p style="margin-top:8px">חתמת על הצהרת הבריאות העדכנית (גרסה 1).</p>`}
 });
