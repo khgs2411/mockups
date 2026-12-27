@@ -329,7 +329,7 @@ addEventListener("click",e=>{
  if(d.close!==undefined)return D.close();
  if(d.back!==undefined){S.open=false;return render()}
  if(d.theme!==undefined){document.documentElement.classList.toggle("dark");return render()}
- if(d.site!==undefined&&parent!==window){e.preventDefault();parent.postMessage({go:"home"},location.origin)}
+ if(d.site!==undefined&&parent!==window){e.preventDefault();parent.postMessage({go:"home"},"*")}
 });
 addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
  if(e.target.dataset.dlg!==undefined){if(submit(f)!==false)D.close();return}

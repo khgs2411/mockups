@@ -18,8 +18,4 @@ The root `index.html` loads the chosen site in a full-screen frame, so the addre
 
 ## Preview locally
 
-```bash
-python3 -m http.server 5181
-```
-
-Then open `http://localhost:5181/?mockups=israeltechforce`.
+Open `sites/<name>/index.html` in the browser. No server is needed, so keep every mockup working straight from its file: relative paths and classic scripts, since browsers block `type="module"` scripts loaded from another file.

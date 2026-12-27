@@ -265,7 +265,7 @@ document.addEventListener("change",e=>{
   if(e.target.id==="state")go(cur,+e.target.value);
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#over").innerHTML=""});
-addEventListener("message",e=>{if(e.origin===location.origin&&screens[e.data?.go])go(e.data.go,e.data.go==="pricing"&&cur==="home"&&st===1?1:0)});
+addEventListener("message",e=>{if(e.source===$("iframe")?.contentWindow&&screens[e.data?.go])go(e.data.go,e.data.go==="pricing"&&cur==="home"&&st===1?1:0)});
 $("#screen").innerHTML=Object.entries(screens).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 const [h,n]=location.hash.slice(1).split("/");
 go(screens[h]?h:"home",+n||0);

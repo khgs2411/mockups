@@ -337,7 +337,7 @@ index be2f866..3137bed 100644
    const { t } = useTranslation()
 diff --git a/src/features/booking/booking.tsx b/src/features/booking/booking.tsx
 new file mode 100644
-index 0000000..fd34813
+index 0000000..afb7366
 --- /dev/null
 +++ b/src/features/booking/booking.tsx
 @@ -0,0 +1,85 @@
@@ -379,7 +379,7 @@ index 0000000..fd34813
 +
 +/** Opens another screen of the mockup shell. */
 +export function openScreen(screen: string) {
-+  if (window.parent !== window) window.parent.postMessage({ go: screen }, window.location.origin)
++  if (window.parent !== window) window.parent.postMessage({ go: screen }, '*')
 +  else window.location.assign(`../index.html#${screen}`)
 +}
 +
@@ -773,3 +773,21 @@ index 4fcaef0..132a993 100644
 +.quiet-link:hover { color: var(--foreground); }
 +.menu-extra { display: flex; min-height: 2.75rem; align-items: center; padding: 0 0.75rem; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
 +.menu-extra:hover { color: var(--accent-foreground); }
+diff --git a/vite.mockup.config.ts b/vite.mockup.config.ts
+new file mode 100644
+index 0000000..4f59320
+--- /dev/null
++++ b/vite.mockup.config.ts
+@@ -0,0 +1,12 @@
++import { mergeConfig } from 'vite'
++import base from './vite.config'
++
++// One classic script, so the page also opens straight from its file.
++export default mergeConfig(base, {
++  build: { modulePreload: false, cssCodeSplit: false, rollupOptions: { output: { format: 'iife', inlineDynamicImports: true } } },
++  plugins: [{
++    name: 'open-from-file',
++    enforce: 'post',
++    transformIndexHtml: { order: 'post', handler: (html: string) => html.replace(/<script type="module" crossorigin/, '<script defer').replace(/ crossorigin/g, '') },
++  }],
++})
