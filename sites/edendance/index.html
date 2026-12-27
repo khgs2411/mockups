@@ -76,35 +76,38 @@ label.c input{width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
 .price-head p{font-weight:600;margin-top:26px}
 .cards{--tk:oklch(.76 .06 48);--on:oklch(.16 0 0);background:var(--tk);color:var(--on);border-radius:6px;overflow:hidden}
 .dark .cards{--tk:oklch(.72 .17 305)}
-.cards table,.once{width:100%;border-collapse:collapse;text-align:start}
+.cards table{width:100%;border-collapse:collapse;text-align:start}
 .cards thead th{padding:12px 0 8px;font-size:.875rem;font-weight:700;text-align:center}
 .cards thead th:first-child{padding-inline-start:18px;text-align:start}
-.cards tbody th,.cards tbody td{border-top:2px dashed rgb(0 0 0/.38);padding:16px 0;position:relative;font-weight:700;text-align:center}
+.cards tbody th,.cards tbody td{border-top:2px dashed color-mix(in oklab,var(--on) 40%,transparent);padding:16px 0;position:relative;font-weight:700;text-align:center}
 .cards tbody th{padding-inline:18px 8px;text-align:start}
 .cards tbody th:before,.cards .tear:after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
 .cards tbody th:before{inset-inline-start:-9px}.cards .tear:after{inset-inline-end:-9px}
 .cards td{width:4.4rem;font-size:1.05rem;white-space:nowrap}
-.cards .tear,.cards thead th:last-child{width:6.3rem;border-inline-start:2px dashed rgb(0 0 0/.38)}
+.cards .tear,.cards thead th:last-child{width:6.3rem;border-inline-start:2px dashed color-mix(in oklab,var(--on) 40%,transparent)}
 .cards .tear{font:700 2.5rem/1 Oswald,sans-serif;letter-spacing:-.03em}
-.cards small,.once small{font-size:.5em;letter-spacing:0}
+.cards small{font-size:.5em;letter-spacing:0}
 .card-n{display:block;font:700 1.45rem/1.15 Oswald,Assistant,sans-serif}
 .card-v{display:block;font-size:.875rem;font-weight:600}
-.spots{display:grid;grid-template-columns:repeat(5,17px);gap:6px;margin-top:10px}
+.spots{display:grid;grid-template-columns:repeat(4,17px);gap:6px;margin-top:10px}
 .spots i{width:17px;height:17px;border-radius:50%;border:2px solid var(--on)}
 .spots .used{background:var(--bg);border-color:var(--bg)}
 .own{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:14px;font-size:.875rem}
-.cards-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 18px;background:var(--on);color:oklch(.97 0 0);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;font-weight:600}
-.cards-buy{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;background:var(--tk);color:var(--on);font-weight:700}
-.once tbody tr:first-child th{padding:20px 0 6px;font:700 1.25rem/1.2 Oswald,Assistant,sans-serif;text-align:start}
-.once tbody:nth-of-type(1) tr:first-child th{padding-top:0}
-.once tbody tr:first-child span{display:block;margin-top:3px;font:400 .875rem/1.4 Assistant,sans-serif;color:var(--muted)}
-.once tbody tr:not(:first-child)>*{padding:9px 0;border-top:1px dashed color-mix(in oklab,var(--fg) 26%,transparent);font-weight:600;text-align:start}
-.once tbody td{font:700 1.7rem/1 Oswald,Assistant,sans-serif;text-align:end!important;white-space:nowrap}
-.once td .link{font:700 1rem Assistant,sans-serif;display:inline-flex;align-items:center;min-height:44px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cards-foot{padding:14px 18px;background:oklch(.16 0 0);color:oklch(.97 0 0);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;font-weight:600}
+.act{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:4px;background:var(--on);color:var(--tk);font:700 1rem Assistant,sans-serif;letter-spacing:0;white-space:nowrap}
+.cards .tear .act{display:flex;width:max-content;margin:12px auto 0}
+.cards.plain,.dark .cards.plain{--tk:var(--card);--on:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.plain .act{margin-top:12px;max-width:100%;padding:0 10px;white-space:normal;text-align:center;line-height:1.2;background:none;color:var(--on);border:1.5px solid var(--ink)}
+.plain td{font-size:.95rem;white-space:normal;width:25%}
+.plain tbody th{padding-bottom:18px}
+.plain .card-n{font-size:1.15rem}.plain .card-v{color:var(--muted);margin-top:3px}
+.cards.plain .tear{font-size:clamp(1.55rem,7vw,2.2rem);white-space:nowrap}
+.cards.plain table{table-layout:fixed}.plain thead th:first-child{width:46%}.cards.plain thead th:last-child{width:28%}.plain td:not(.tear){padding-inline:4px}
+.plain tbody tr:not(:first-child) .tear:after{content:none}
+.by{font:700 1rem Assistant,sans-serif;letter-spacing:0}
 .todo{margin-top:10px;padding:6px 10px;background:#fde047;color:#111;font-size:.875rem;font-weight:700}
 @media(max-width:359px){.cards .tear{font-size:2.1rem}}
-@media(min-width:560px){.spots{grid-template-columns:repeat(10,18px);gap:7px}.cards .tear,.cards thead th:last-child{width:9rem}.cards td{width:6.5rem}.cards .tear{font-size:3rem}}
+@media(min-width:560px){.cards .tear,.cards thead th:last-child{width:9rem}.cards td{width:6.5rem}.cards .tear{font-size:3rem}}
 /* overlays */
 .veil{position:fixed;inset:0;background:rgb(0 0 0/.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:430px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border:1px solid var(--line);padding:22px 20px 28px}
@@ -158,17 +161,19 @@ const classes=[
  {d:"6.1",w:"רביעי",n:"Hip-Hop שיעור פתוח",t:"18:30 – 19:30",l:L.sh,cap:"4 / 14 רשומים",s:"wait"},
  {d:"15.1",w:"שישי",n:"סדנת Vogue New Way",t:"13:00 – 14:30",l:L.bi,cap:"2 / 20 רשומים",s:""}
 ];
+const wa=t=>`https://wa.me/972549847896?text=${encodeURIComponent(t)}`;
 const cards=[
- {n:1,name:"כניסה אחת",valid:"לשיעור בודד",per:80,price:80},
- {n:5,name:"5 כניסות",valid:"בתוקף חודשיים",per:75,price:375},
- {n:10,name:"10 כניסות",valid:"בתוקף 3 חודשים",per:70,price:700}
-];
+ {n:1,name:"כניסה אחת",valid:"לשיעור בודד",per:80,ask:"שיעור בודד"},
+ {n:8,name:"8 כניסות",valid:"בתוקף חודשיים",per:60,ask:"כרטיסייה של 8 כניסות"},
+ {n:12,name:"12 כניסות",valid:"בתוקף 3 חודשים",per:50,ask:"כרטיסייה של 12 כניסות"}
+].map(c=>({...c,price:c.n*c.per}));
 const shekel=n=>`<bdi>${n}<small> ₪</small></bdi>`;
+const site=()=>`<a class="act" data-go="lessons" data-to="${signedIn()?0:1}">הרשמה</a>`;
 const once=[
- ["סדנת Vogue New Way",L.bs,[["בהרשמה מראש",shekel(80)]]],
- ["סדנת Vogue New Way",L.bi,[["תושבי רמת גן",shekel(20)],["תושבי חוץ",shekel(40)]]],
- ["Hip-Hop, שיעור פתוח",L.sh,[["חברות Hip-Hop Club",shekel(75)],["חיצוניים",shekel(150)]]],
- ["שיעור פרטי או קבוצה סגורה","המחיר לפי הפורמט",[["בתיאום עם עדן",`<a class="link" href="https://wa.me/972549847896" target="_blank" rel="noreferrer">לתאום</a>`]]]
+ ["סדנת Vogue New Way",L.bs,site,[["בהרשמה מראש",shekel(80)]]],
+ ["סדנת Vogue New Way",L.bi,()=>`<a class="act" href="https://ramat-gan.smarticket.co.il/%D7%A1%D7%93%D7%A0%D7%AA_Vogue_New_Way/?id=4726" target="_blank" rel="noreferrer">לרכישת כרטיס</a>`,[["תושבי רמת גן",shekel(20)],["תושבי חוץ",shekel(40)]]],
+ ["Hip-Hop, שיעור פתוח",L.sh,site,[["חברות Hip‑Hop Club",shekel(75)],["חיצוניים",shekel(150)]]],
+ ["שיעור פרטי או קבוצה סגורה","",()=>`<a class="act" href="${wa("היי עדן, אשמח לתאם שיעור פרטי או קבוצה סגורה")}" target="_blank" rel="noreferrer">הודעה לעדן</a>`,[["לפי הפורמט",`<span class="by">בתיאום</span>`]]]
 ];
 const views={
 home:()=>`<iframe class="real" title="דף הבית" src="site/index.html${["","?member","?empty"][st]}"></iframe>`,
@@ -187,7 +192,7 @@ return head("איפוס סיסמה","בחירת סיסמה חדשה","היא מ�
 profile:()=>{if(st===3)return head("האזור האישי","עוד לא התחברת")+`<a class="btn w" data-go="auth">התחברות</a>`;
 if(st===2)return head("השלמת פרטים","איך לקרוא לך?","שני פרטים קצרים, ואפשר להתחיל.")+field("שם")+field("טלפון (לא חובה)","tel","","dir='ltr'")+`<button class="btn w" data-st="0" data-toast="הפרופיל נשמר">סיום</button>`;
 return head("האזור האישי","היי, נועה")+
-(st===0?`<div class="ticket"><div class="stub"><b>5</b><span>כניסות נותרו</span></div><div class="body"><h3>כרטיסייה 10 כניסות</h3><div class="muted sm">בתוקף עד 31.3.2027</div><div class="row"><span aria-label="5 מתוך 10 נוצלו" style="letter-spacing:3px;color:var(--ink)">●●●●●○○○○○</span></div></div></div>`:`<div class="note">אין כרגע מינוי פעיל. <a class="link" data-go="pricing">למחירון</a></div>`)+
+(st===0?`<div class="ticket"><div class="stub"><b>5</b><span>כניסות נותרו</span></div><div class="body"><h3>כרטיסייה 12 כניסות</h3><div class="muted sm">בתוקף עד 31.3.2027</div><div class="row"><span role="img" aria-label="7 מתוך 12 נוצלו" style="letter-spacing:3px;color:var(--ink)">●●●●●●●○○○○○</span></div></div></div>`:`<div class="note">אין כרגע מינוי פעיל. <a class="link" data-go="pricing">למחירון</a></div>`)+
 `<h2 class="s">ההרשמות שלי</h2>${ticket(classes[2],2)}${ticket(classes[3],3)}
 <h2 class="s">הפרטים שלי</h2>${field("שם","text","נועה לוי")}${field("טלפון","tel","050-0000000","dir='ltr'")}${field("תאריך לידה","date","1998-04-12")}${field("אימייל","email","noa@example.com","dir='ltr' readonly")}<button class="btn w" data-toast="הפרופיל נשמר">שמירת שינויים</button>
 <h2 class="s">הצהרת בריאות</h2><div class="note" id="health"><p>אפשר לחתום כאן על הצהרת הבריאות. החתימה לבחירתך.</p><label class="c" style="margin-top:10px"><input type="checkbox" data-enable="sign">קראתי ואני מאשר/ת את <a class="link" data-go="health">הצהרת הבריאות</a></label><button class="btn line" id="sign" disabled data-signed>חתימה על ההצהרה</button></div>
@@ -202,12 +207,12 @@ return `<div class="price-head"><h1>מחירון</h1><p>התשלום ישירו�
 <section aria-labelledby="cards-h"><h2 class="s" id="cards-h">כרטיסיות</h2>
 <div class="cards"><table>
 <thead><tr><th scope="col">כניסות</th><th scope="col">לשיעור</th><th scope="col">מחיר</th></tr></thead>
-<tbody>${cards.map(c=>{const own=mine&&c.n===10;return `<tr><th scope="row"><span class="card-n">${c.name}</span><span class="card-v">${c.valid}</span>${spots(c.n,own?5:0)}${own?`<a class="own" data-go="profile"><span class="stamp">הכרטיסייה שלך</span> נותרו 5 כניסות</a>`:""}</th><td><bdi>${c.per} ₪</bdi></td><td class="tear"><bdi>${c.price}<small> ₪</small></bdi></td></tr>`}).join("")}</tbody></table>
-<div class="cards-foot"><p>כניסה אחת לכל שיעור.</p><a class="cards-buy" href="https://wa.me/972549847896?text=${encodeURIComponent("היי עדן, אשמח לרכוש כרטיסייה")}" target="_blank" rel="noreferrer">לרכישה בוואטסאפ</a></div></div>
-<p class="todo">לבדיקה: מחירי הכרטיסיות, מספר הכניסות והתוקף הם לדוגמה.</p></section>
+<tbody>${cards.map(c=>{const own=mine&&c.n===12;return `<tr><th scope="row"><span class="card-n">${c.name}</span><span class="card-v">${c.valid}</span>${spots(c.n,own?7:0)}${own?`<a class="own" data-go="profile"><span class="stamp">הכרטיסייה שלך</span> נותרו 5 כניסות</a>`:""}</th><td><bdi>${c.per} ₪</bdi></td><td class="tear">${shekel(c.price)}<a class="act" href="${wa(`היי עדן, אשמח לרכוש ${c.ask} ב-${c.price} ₪`)}" target="_blank" rel="noreferrer" aria-label="לרכישה בוואטסאפ: ${c.ask}, ${c.price} ₪">לרכישה</a></td></tr>`}).join("")}</tbody></table>
+<p class="cards-foot">כניסה אחת לכל שיעור. הכפתור פותח הודעת וואטסאפ מוכנה לעדן.</p></div>
+<p class="todo">לבדיקה: תוקף הכרטיסיות הוא לדוגמה.</p></section>
 <section aria-labelledby="once-h"><h2 class="s" id="once-h">שיעורים וסדנאות</h2>
-<table class="once"><thead class="vh"><tr><th scope="col">למי</th><th scope="col">מחיר</th></tr></thead>
-${once.map(([t,l,rows])=>`<tbody><tr><th colspan="2" scope="rowgroup">${t}<span>${l}</span></th></tr>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody>`).join("")}</table></section>`},
+<div class="cards plain"><table class="once"><thead><tr><th scope="col">שיעור</th><th scope="col">למי</th><th scope="col">מחיר</th></tr></thead>
+${once.map(([t,l,act,rows])=>`<tbody>${rows.map(([who,p],k)=>`<tr>${k?"":`<th scope="rowgroup" rowspan="${rows.length}"><span class="card-n">${t}</span><span class="card-v">${l}</span>${act()}</th>`}<td>${who}</td><td class="tear">${p}</td></tr>`).join("")}</tbody>`).join("")}</table></div></section>`},
 terms:()=>doc("תנאי שימוש","תנאי השימוש"),
 health:()=>doc("הצהרת בריאות","הצהרת הבריאות")
 };

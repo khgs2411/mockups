@@ -337,7 +337,7 @@ index be2f866..3137bed 100644
    const { t } = useTranslation()
 diff --git a/src/features/booking/booking.tsx b/src/features/booking/booking.tsx
 new file mode 100644
-index 0000000..101b37e
+index 0000000..fd34813
 --- /dev/null
 +++ b/src/features/booking/booking.tsx
 @@ -0,0 +1,85 @@
@@ -399,7 +399,7 @@ index 0000000..101b37e
 +    signedIn ? { bestreet: 'booked', '2027-01-06-18:30': 'pending' } : {},
 +  )
 +  const value = useMemo<Booking>(() => ({
-+    member: signedIn ? { left: 5, total: 10 } : null,
++    member: signedIn ? { left: 5, total: 12 } : null,
 +    sessions: params.has('empty') ? [] : allSessions,
 +    statusOf: (session) => mine[session.id] ?? (session.left === 0 ? 'full' : 'open'),
 +    register: (session) => (signedIn ? setMine((all) => ({ ...all, [session.id]: 'pending' })) : openScreen('auth')),
