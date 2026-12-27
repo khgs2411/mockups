@@ -137,7 +137,8 @@ const screens={
  lessons:["שיעורים והרשמה",["מחוברים","לא מחוברים","אין שיעורים","שגיאה"]],
  pricing:["מחירון",["לא מחוברים","עם כרטיסייה"]],
  terms:["תנאי שימוש",["מפורסם","טרם פורסם"]],
- health:["הצהרת בריאות",["מפורסם","טרם פורסם"]]
+ health:["הצהרת בריאות",["מפורסם","טרם פורסם"]],
+ manage:["ניהול (מחשב)",["פעיל","לפני ההתחלה"]]
 };
 let cur="home",st=0,filter="הכל";
 const signedIn=()=>!(cur==="auth"||cur==="forgot"||cur==="reset"||(cur==="profile"&&st===3)||(cur==="lessons"&&st===1)||(cur==="pricing"&&st===0));
@@ -177,6 +178,7 @@ const once=[
 ];
 const views={
 home:()=>`<iframe class="real" title="דף הבית" src="site/index.html${["","?member","?empty"][st]}"></iframe>`,
+manage:()=>`<iframe class="real" title="ניהול" src="manage.html${st===1?"?empty":""}"></iframe>`,
 auth:()=>{const up=st===1||st===2;return head("החשבון שלי",up?"יצירת חשבון":"התחברות",up?"חשבון אחד להרשמה לשיעורים ולמעקב אחרי המינוי.":"להרשמה לשיעורים ולאזור האישי.")+
 `<div class="tabs"><button class="${up?"":"on"}" data-st="0">התחברות</button><button class="${up?"on":""}" data-st="1">הרשמה</button></div>
 ${st===3?`<div class="note err" role="alert">האימייל או הסיסמה אינם נכונים.</div>`:""}
@@ -224,7 +226,7 @@ function render(){
   <button class="ib d sm" data-toast="עברית · English · Русский" aria-label="שפה">HE</button>
   <button class="ib" data-go="${signedIn()?"profile":"auth"}" aria-label="חשבון">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>')}</button>
   <button class="ib" data-menu aria-label="תפריט">${icon('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button></div></header><main>${views[cur]()}</main>`;
-  $("#app").classList.toggle("home",cur==="home");
+  $("#app").classList.toggle("home",cur==="home"||cur==="manage");
   $("#screen").value=cur;
   $("#state").innerHTML=screens[cur][1].map((s,i)=>`<option value="${i}">${s}</option>`).join("");
   $("#state").value=st;
