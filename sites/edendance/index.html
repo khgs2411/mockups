@@ -68,15 +68,8 @@ label.c input{width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
 .seg button{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-weight:600;font-size:.875rem}
 .seg button.on{background:var(--fg);color:var(--bg)}
 .day{font-weight:700;margin:20px 0 10px}.day span{color:var(--muted);font-weight:400}
-/* hero */
-.hero{position:relative;min-height:600px;margin:0 -20px;padding:190px 28px 30px;overflow:hidden}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
-.hero i{position:absolute;inset:0;background:linear-gradient(270deg,rgb(var(--scrim)/.95),rgb(var(--scrim)/.4) 40%,transparent 70%),linear-gradient(transparent 45%,rgb(var(--scrim)/.85) 70%,var(--bg) 92%)}
-.hero div{position:relative}
-.hero h1{font:700 3.4rem/.95 Oswald,Assistant,sans-serif}
-.hero .brush{font-size:2rem;font-family:Assistant;font-weight:700;margin-top:8px}
-.week{display:grid;gap:0}
-.week .kv b{font-family:Oswald,sans-serif;direction:ltr}
+.real{display:block;width:100%;height:calc(100vh - 56px);border:0}
+.shell.home{max-width:none;border:0;padding:0;min-height:0}.shell.home header.top{display:none}.shell.home main{padding:0}
 /* overlays */
 .veil{position:fixed;inset:0;background:rgb(0 0 0/.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:430px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border:1px solid var(--line);padding:22px 20px 28px}
@@ -131,13 +124,7 @@ const classes=[
  {d:"15.1",w:"שישי",n:"סדנת Vogue New Way",t:"13:00 – 14:30",l:L.bi,cap:"2 / 20 רשומים",s:""}
 ];
 const views={
-home:()=>`<section class="hero"><img src="hero-${document.documentElement.classList.contains("dark")?"dark":"light"}.jpg" alt=""><i></i><div><p class="muted sm">סטודיו לתנועה</p><h1>עדן דפנה<br><span class="outline">גורן</span></h1><p class="brush">שיעורי ריקוד לבוגרים</p><p style="margin:16px 0 22px">משמעת היום. חופש מחר.</p><a class="btn ink" data-go="lessons">להרשמה לשיעורים</a> <a class="btn line">שיעור פרטי</a></div></section>
-<div class="row"><h2 class="s">שיעורים קרובים</h2><a class="link sm" data-go="lessons">הצג הכל</a></div>
-${st===1?`<div class="note">עוד אין שיעורים במערכת. אפשר להצטרף לקבוצת הוואטסאפ ולקבל עדכון כשייפתחו.<br><a class="link">להצטרפות לקבוצה</a></div>`:[0,2,4].map(i=>ticket(classes[i],i)).join("")+`<h2 class="s">המערכת השבועית</h2><p class="muted sm">נבנה מהשיעורים של השבועיים הקרובים</p><div class="week">
-<p class="day">ראשון <span>· ראשון לציון</span></p><div class="kv"><span>סדנת Vogue New Way</span><b>19:45</b></div>
-<p class="day">רביעי <span>· תל אביב</span></p><div class="kv"><span>Hip-Hop</span><b>18:30 · 19:30</b></div>
-<p class="day">שישי <span>· רמת גן</span></p><div class="kv"><span>סדנת Vogue New Way</span><b>13:00</b></div></div>`}
-<h2 class="s">בהתאמה אישית</h2><div class="note">שיעור פרטי או קבוצתי סגור, הכנה לאירוע או סדנה לקבוצה.<br><a class="link">לתאום</a></div><p class="muted sm">המשך הדף (למי זה מתאים, אודות) נשאר כמו היום.</p>`,
+home:()=>`<iframe class="real" title="דף הבית" src="site/index.html${st===1?"?empty":""}"></iframe>`,
 auth:()=>{const up=st===1||st===2;return head("החשבון שלי",up?"יצירת חשבון":"התחברות",up?"חשבון אחד להרשמה לשיעורים ולמעקב אחרי המינוי.":"להרשמה לשיעורים ולאזור האישי.")+
 `<div class="tabs"><button class="${up?"":"on"}" data-st="0">התחברות</button><button class="${up?"on":""}" data-st="1">הרשמה</button></div>
 ${st===3?`<div class="note err" role="alert">האימייל או הסיסמה אינם נכונים.</div>`:""}
@@ -176,6 +163,7 @@ function render(){
   <button class="ib d sm" data-toast="עברית · English · Русский" aria-label="שפה">HE</button>
   <button class="ib" data-go="${signedIn()?"profile":"auth"}" aria-label="חשבון">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>')}</button>
   <button class="ib" data-menu aria-label="תפריט">${icon('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button></div></header><main>${views[cur]()}</main>`;
+  $("#app").classList.toggle("home",cur==="home");
   $("#screen").value=cur;
   $("#state").innerHTML=screens[cur][1].map((s,i)=>`<option value="${i}">${s}</option>`).join("");
   $("#state").value=st;
@@ -208,6 +196,7 @@ document.addEventListener("change",e=>{
   if(e.target.id==="state")go(cur,+e.target.value);
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#over").innerHTML=""});
+addEventListener("message",e=>{if(e.origin===location.origin&&screens[e.data?.go])go(e.data.go)});
 $("#screen").innerHTML=Object.entries(screens).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 const [h,n]=location.hash.slice(1).split("/");
 go(screens[h]?h:"home",+n||0);
