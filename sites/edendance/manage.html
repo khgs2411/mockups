@@ -68,11 +68,11 @@ td.act>*{margin-inline-start:6px}
 /* ticket */
 .tk{--cut:calc(100% - 108px);display:grid;grid-template-columns:108px minmax(0,1fr);background:var(--tk);color:var(--on);border-radius:6px;mask:radial-gradient(circle 10px at var(--cut) 0,#0000 97%,#000),radial-gradient(circle 10px at var(--cut) 100%,#0000 97%,#000);mask-composite:intersect}
 .tk .stub{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-inline-end:2px dashed rgb(0 0 0/.4);padding:16px 6px;font-weight:700}
-.tk .stub b{font:700 2.7rem/1 Oswald,sans-serif}
+.tk .stub b{font:700 2.35rem/1 Oswald,sans-serif}
 .tk .in{padding:16px 18px;font-weight:600}
 .tk h2{font-size:1.5rem;margin-bottom:4px}
 .tk.off{background:var(--card);color:var(--muted)}.tk.off h2,.tk.off b{text-decoration:line-through}.tk.off .stub{border-color:var(--perf)}
-.spots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-width:264px}
+.spots{display:grid;grid-template-columns:repeat(6,16px);gap:6px;margin-top:10px}
 .spots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--on)}
 .spots i.u{background:var(--on)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 26px}
@@ -117,8 +117,9 @@ dialog .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
  main.open .list{display:none}main.open .detail{display:block}
  .back{display:inline-block;margin-bottom:12px}
  .hide{display:none}
+ .sheet tbody td:nth-last-child(2):after{content:"";position:absolute;top:-10px;inset-inline-end:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
 }
-@media(max-width:560px){.f{grid-template-columns:1fr}td.act{white-space:normal}.tk{--cut:calc(100% - 88px);grid-template-columns:88px minmax(0,1fr)}}
+@media(max-width:560px){.f{grid-template-columns:1fr}.list td,.list tbody th,.list thead th{padding-inline:5px}td.act{white-space:normal}td.act>*{margin-block:3px}.tk .stub b{font-size:2rem}.tk{--cut:calc(100% - 88px);grid-template-columns:88px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -149,8 +150,8 @@ let rules=[
  {id:"r1",tpl:"t1",days:[3],time:"18:30",min:60,from:"2026-12-02",to:"2027-03-31",on:true,skip:["2027-01-20"]},
  {id:"r2",tpl:"t1",days:[3],time:"19:30",min:60,from:"2026-12-02",to:"2027-03-31",on:true,skip:["2027-01-20"]}];
 const NAMES=["נועה כהן","מאיה לוי","תמר אברהם","ליאור שגב","יעל פרץ","דניאל רון","שירה גל","אורי ברק","רוני אלון","הילה דוד","עמית נוי","גילי שחר","ענבר טל","עדי מור","נטע ארז","קרן בר"];
-let people=NAMES.map((n,i)=>({id:"p"+i,name:n,phone:`050-000-01${String(i+10)}`,mail:i%5===4?"":`guest${i+1}@example.com`,acc:i%5!==4,on:i!==15,card:[4,9,14].includes(i)?null:{t:i%3===0?"k12":"k8",left:i===0?5:1+(i*3)%7,total:i%3===0?12:8,to:iso("2027-01-20",i*4)},log:[]}));
-people.forEach((p,i)=>{if(p.card)p.log=[{d:"2026-12-23",t:"הרשמה לשיעור Hip-Hop פתוח",n:-1},{d:iso("2026-12-01",i%9),t:"קיבלה כרטיסייה חדשה".replace("קיבלה ",""),n:p.card.total}]});
+let people=NAMES.map((n,i)=>({id:"p"+i,name:n,phone:`050-000-01${String(i+10)}`,mail:i%5===4?"":`guest${i+1}@example.com`,acc:i%5!==4,on:i!==15,card:[4,9,14].includes(i)?null:{t:i%3===0?"k12":"k8",left:i===0?5:1+(i*3)%7,total:i%3===0?12:8,to:""},log:[]}));
+people.forEach(p=>{if(!p.card)return;const c=p.card,used=c.total-c.left;p.log=Array.from({length:used},(_,k)=>({d:iso("2026-12-23",-7*k),t:"הרשמה לשיעור Hip-Hop פתוח",n:-1}));const from=iso("2026-12-22",-7*Math.max(0,used-1));p.log.push({d:from,t:"כרטיסייה חדשה",n:c.total});c.to=iso(from,c.total===12?90:60)});
 const ros=(from,n,pend=[])=>[...Array.from({length:n},(_,k)=>({p:"p"+((from+k)%15),s:"ok"})),...pend.map(k=>({p:"p"+k,s:"pending"}))];
 let classes=[
  {id:"c1",tpl:"t1",date:"2026-12-30",a:"18:30",b:"19:30",cap:14,rs:ros(1,9,[11,14]),st:"live",rule:"r1"},
@@ -211,7 +212,7 @@ oneClass(c){
  ${ok.length?`<table><tbody>${ok.map(row).join("")}</tbody></table>`:`<p class="muted" style="margin-top:10px">עוד אין רשומים.</p>`}`},
 requests(){
  const w=pending(),tab=S.reqTab;
- const body=tab==="wait"?(w.length?`<table><thead><tr><th>מי</th><th>שיעור</th><th class="hide">כרטיסייה</th><th class="hide">מקומות</th><th></th></tr></thead><tbody>${w.map(({c,r})=>{const p=P(r.p);return`<tr><th scope="row"><strong>${esc(p.name)}</strong><div class="muted sm">${ltr(p.phone)}</div></th><td>${esc(c.name)}<div class="muted sm">יום ${DAY[dow(c.date)]} ${ltr(dm(c.date))}, ${c.a}</div></td><td class="hide">${cardTxt(p)}</td><td class="hide">נותרו ${c.cap-okN(c)}</td><td class="act"><button class="btn go s" data-do="approve:${c.id}:${p.id}">אישור</button><button class="btn s" data-do="reject:${c.id}:${p.id}">דחייה</button></td></tr>`}).join("")}</tbody></table>`:empty("אין בקשות שמחכות","בקשה חדשה תופיע כאן ברגע שמישהו נרשם לשיעור."))
+ const body=tab==="wait"?(w.length?`<table><thead><tr><th>מי</th><th>שיעור</th><th class="hide">כרטיסייה</th><th class="hide">מקומות</th><th></th></tr></thead><tbody>${w.map(({c,r})=>{const p=P(r.p);return`<tr><th scope="row"><strong>${esc(p.name)}</strong><div class="muted sm" style="white-space:nowrap">${ltr(p.phone)}</div></th><td>${esc(c.name)}<div class="muted sm">יום ${DAY[dow(c.date)]} ${ltr(dm(c.date))}, ${c.a}</div></td><td class="hide">${cardTxt(p)}</td><td class="hide">נותרו ${c.cap-okN(c)}</td><td class="act"><button class="btn go s" data-do="approve:${c.id}:${p.id}">אישור</button><button class="btn s" data-do="reject:${c.id}:${p.id}">דחייה</button></td></tr>`}).join("")}</tbody></table>`:empty("אין בקשות שמחכות","בקשה חדשה תופיע כאן ברגע שמישהו נרשם לשיעור."))
  :decided.length?`<table><thead><tr><th>מי</th><th>שיעור</th><th>החלטה</th></tr></thead><tbody>${decided.map(x=>{const c=C(x.c);return`<tr><th scope="row"><strong>${esc(P(x.p)?.name)}</strong></th><td>${c?`${esc(c.name)}, ${ltr(dm(c.date))}`:"שיעור שנמחק"}</td><td>${x.s==="ok"?'<span class="st">אושר</span>':'<span class="st dash">נדחה</span>'} <span class="muted sm">${ltr(dm(x.d))}</span></td></tr>`}).join("")}</tbody></table>`:empty("עוד אין היסטוריה","החלטות קודמות יופיעו כאן.");
  return[`<div class="top"><h1>בקשות הרשמה</h1></div><div class="seg"><button aria-pressed="${tab==="wait"}" data-set="reqTab:wait">מחכות (${w.length})</button><button aria-pressed="${tab!=="wait"}" data-set="reqTab:past">טופלו</button></div>${body}`]},
 customers(){
@@ -235,7 +236,7 @@ templates(){
  <div class="tools" style="margin:10px 0">${occ(r).map(d=>`<button class="btn s" data-do="skip:${r.id}:${d}" aria-pressed="${r.skip.includes(d)}" style="${r.skip.includes(d)?"text-decoration:line-through;border-style:dashed;color:var(--muted)":""}">${ltr(dm(d))}</button>`).join("")}</div>
  <div class="tools"><button class="btn s" data-do="gen:${r.id}">יצירת שיעורים</button><button class="btn s" data-do="toggleRule:${r.id}">${r.on?"השהיה":"הפעלה"}</button><button class="btn bad s" data-do="delRule:${r.id}">מחיקה</button></div></div>`).join(""):'<p class="muted" style="margin-top:10px">התבנית משמשת לשיעורים חד-פעמיים. מועד קבוע פותח את השיעורים בעצמו.</p>'}`]},
 cards(){
- const list=`<div class="top"><h1>כרטיסיות</h1><div class="tools"><button class="btn go" data-do="newType">סוג חדש</button></div></div>`+(types.length?`<div class="sheet pick"><table><thead><tr><th style="padding-inline-start:18px">סוג</th><th>כניסות</th><th>תוקף</th><th class="hide">מתאים ל</th></tr></thead><tbody>${types.map(k=>`<tr data-sel="type:${k.id}" class="${k.id===S.type?"on":""}"><th scope="row" style="padding-inline-start:18px"><button class="d" style="font-size:1.15rem">${esc(k.name)}</button></th><td class="num">${k.stock??"ללא הגבלה"}</td><td>${k.days?k.days+" ימים":"ללא הגבלה"}</td><td class="hide">${k.tpl?esc(T(k.tpl)?.name):"כל השיעורים"}</td></tr>`).join("")}</tbody></table></div>`:empty("עוד אין כרטיסיות","סוג כרטיסייה קובע כמה כניסות מקבלים, לכמה זמן ולאילו שיעורים.",'<button class="btn go" data-do="newType">יצירת סוג ראשון</button>'));
+ const list=`<div class="top"><h1>כרטיסיות</h1><div class="tools"><button class="btn go" data-do="newType">סוג חדש</button></div></div>`+(types.length?`<div class="sheet pick"><table><thead><tr><th style="padding-inline-start:18px">סוג</th><th>כניסות</th><th>תוקף</th><th class="hide">שיעורים</th></tr></thead><tbody>${types.map(k=>`<tr data-sel="type:${k.id}" class="${k.id===S.type?"on":""}"><th scope="row" style="padding-inline-start:18px"><button class="d" style="font-size:1.15rem">${esc(k.name)}</button></th><td class="num">${k.stock??"ללא הגבלה"}</td><td>${k.days?k.days+" ימים":"ללא הגבלה"}</td><td class="hide">${k.tpl?esc(T(k.tpl)?.name):"כל השיעורים"}</td></tr>`).join("")}</tbody></table></div>`:empty("עוד אין כרטיסיות","סוג כרטיסייה קובע כמה כניסות מקבלים, לכמה זמן ולאילו שיעורים.",'<button class="btn go" data-do="newType">יצירת סוג ראשון</button>'));
  const k=K(S.type);if(!k)return[list,""];const own=people.filter(p=>p.card?.t===k.id);
  return[list,`${back}<h3>עריכת ${esc(k.name)}</h3><form data-form="type:${k.id}">${typeF(k)}<div class="acts"><button class="btn go">שמירה</button><button type="button" class="btn bad" data-do="delType:${k.id}">השבתת הסוג</button></div></form><p class="muted sm">שינוי חל על כרטיסיות חדשות. מי שכבר מחזיק כרטיסייה נשאר עם מה שקיבל.</p><h3>מי מחזיק עכשיו</h3>${own.length?`<table><tbody>${own.map(p=>`<tr><th scope="row"><button class="link" data-goto="${p.id}">${esc(p.name)}</button></th><td>${cardTxt(p)}</td><td class="muted">עד ${ltr(dm(p.card.to))}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">אף אחד עדיין.</p>'}`]},
 docs(){
@@ -311,6 +312,7 @@ function render(){
  const y=[...document.querySelectorAll(".pane")].map(p=>p.scrollTop),n=pending().length,[l,d]=V[S.scr]();
  $("#app").innerHTML=`<nav aria-label="ניהול"><div class="brand d">ניהול</div>${NAV.map(x=>x?`<button data-scr="${x[0]}" ${S.scr===x[0]?'aria-current="page"':""}>${x[1]}${x[0]==="requests"&&n?`<span class="n">${n}</span>`:""}</button>`:"<hr>").join("")}<div class="end"><button data-theme>${document.documentElement.classList.contains("dark")?"מצב בהיר":"מצב כהה"}</button><a href="index.html#home" target="_top" data-site>לאתר</a></div></nav><main class="${d?"":"one"} ${S.open&&d?"open":""}"><section class="pane list">${l}</section>${d?`<section class="pane detail" aria-label="פרטים">${d}</section>`:""}</main>`;
  document.querySelectorAll(".pane").forEach((p,i)=>p.scrollTop=y[i]||0);
+ const nav=$("nav"),cur=$("nav [aria-current]");if(nav.scrollWidth>nav.clientWidth){const a=nav.getBoundingClientRect(),b=cur.getBoundingClientRect();nav.scrollLeft+=b.left+b.width/2-a.left-a.width/2}
  history.replaceState(null,"","#"+S.scr);
 }
 addEventListener("click",e=>{
