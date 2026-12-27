@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>עדן דפנה גורן · סקיצות</title>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Caveat:wght@700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:oklch(.99 0 0);--fg:oklch(.16 0 0);--card:oklch(1 0 0);--muted:oklch(.45 0 0);--accent:oklch(.86 .045 62);--ink:oklch(.55 .07 48);--line:oklch(.88 0 0);--err:oklch(.52 .19 27);--ok:oklch(.5 .11 150);--scrim:250 248 245}
+.dark{--bg:oklch(.14 0 0);--fg:oklch(.96 0 0);--card:oklch(.18 0 0);--muted:oklch(.72 0 0);--accent:oklch(.3 .08 305);--ink:oklch(.72 .17 305);--line:oklch(.28 0 0);--err:oklch(.72 .17 27);--ok:oklch(.76 .13 150);--scrim:0 0 0}
+*{box-sizing:border-box;margin:0;padding:0;border-color:var(--line)}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 Assistant,system-ui,sans-serif}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.shell{max-width:430px;margin:0 auto;min-height:100vh;position:relative;border-inline:1px solid var(--line);padding-bottom:120px}
+@media(min-width:1024px){.shell{max-width:600px}}
+.d{font-family:Oswald,Assistant,sans-serif;text-transform:uppercase}
+.brush{font-family:Caveat,Assistant,cursive;font-style:italic;transform:rotate(-4deg);display:inline-block;color:var(--ink)}
+.outline{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:color-mix(in oklab,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+header.top .d{letter-spacing:.14em;font-size:.9rem;font-weight:700}
+.icons{display:flex;gap:6px}
+.ib{background:none;border:0;min-width:40px;height:40px;font-size:1.05rem;border-radius:8px;display:grid;place-items:center}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+main{padding:0 20px}
+.head{padding:26px 0 22px}
+.head small{font-family:Oswald,sans-serif;letter-spacing:.3em;color:var(--ink);font-weight:700;font-size:.75rem}
+.head h1{font:700 2.3rem/1.05 Oswald,Assistant,sans-serif;text-transform:uppercase;margin-top:6px}
+.head p{color:var(--muted);margin-top:8px}
+.head hr{border:0;height:1px;background:linear-gradient(270deg,color-mix(in oklab,var(--fg) 30%,transparent),transparent);margin-top:18px}
+h2.s{font:700 1.45rem/1.1 Oswald,Assistant,sans-serif;text-transform:uppercase;margin:34px 0 14px}
+.muted{color:var(--muted)}.sm{font-size:.875rem}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);font-weight:700}
+.btn.line{background:transparent;color:var(--fg);border-color:color-mix(in oklab,var(--fg) 35%,transparent)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.w{width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.link{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:600;background:none;border:0;cursor:pointer}
+label.f{display:block;margin-bottom:14px;font-size:.875rem;font-weight:600}
+label.f input{display:block;width:100%;height:46px;margin-top:6px;padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:1rem}
+label.c{display:flex;gap:10px;align-items:flex-start;margin:4px 0 16px;font-size:.9rem}
+label.c input{width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px;font-weight:700;color:var(--muted)}
+.tabs button.on{color:var(--fg);border-color:var(--ink)}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;margin:18px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+/* ticket */
+.ticket{--tk:color-mix(in oklab,var(--fg) 7%,var(--bg));--on:var(--fg);--soft:var(--muted);--cut:calc(100% - 100px);display:grid;grid-template-columns:100px minmax(0,1fr);background:var(--tk);color:var(--on);border-radius:6px;margin-bottom:14px;mask:radial-gradient(circle 10px at var(--cut) 0,#0000 97%,#000),radial-gradient(circle 10px at var(--cut) 100%,#0000 97%,#000);mask-composite:intersect}
+.ticket.solid{--tk:oklch(.76 .06 48);--on:oklch(.16 0 0);--soft:var(--on)}.dark .ticket.solid{--tk:oklch(.72 .17 305)}
+.stub{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-inline-end:2px dashed color-mix(in oklab,var(--on) 36%,transparent);padding:16px 6px;font-weight:700}
+.stub b{font:700 2.15rem/1.05 Oswald,sans-serif}.stub span{font-size:.9rem}
+.ticket .muted{color:var(--soft)}.ticket .act{background:var(--on);color:var(--tk);border:0}.ticket .act.quiet{background:none;color:var(--on);border:1.5px solid color-mix(in oklab,var(--on) 45%,transparent)}
+.ticket .link{color:var(--on);min-height:44px}.ticket.solid .stamp{color:var(--on)}
+.ticket .spots{grid-template-columns:repeat(6,17px)}.ticket .spots .used{background:var(--on);border-color:var(--on)}
+.body{padding:14px 16px;flex:1;min-width:0}
+.body h3{font:700 1.3rem/1.2 Oswald,Assistant,sans-serif}
+.body .t{text-align:right;font-weight:700;margin-top:3px;direction:ltr;unicode-bidi:isolate}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stamp{display:inline-block;border:2px solid currentColor;border-radius:4px;padding:0 8px;font-weight:700;font-size:.8rem;transform:rotate(-5deg)}
+.stamp.ok{color:var(--ok)}.stamp.wait{color:var(--ink);border-style:dashed}.stamp.no{color:var(--err)}
+.note{border:1px dashed color-mix(in oklab,var(--fg) 30%,transparent);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.note.err{border-color:var(--err);color:var(--err)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kv span:first-child{color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.seg button{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-weight:600;font-size:.875rem}
+.seg button.on{background:var(--fg);color:var(--bg)}
+.day{font-weight:700;margin:20px 0 10px}.day span{color:var(--muted);font-weight:400}
+.real{display:block;width:100%;height:calc(100vh - 56px);border:0}
+.shell.home{max-width:none;border:0;padding:0;min-height:0}.shell.home header.top{display:none}.shell.home main{padding:0}
+/* pricing: a sheet of punch cards, and a quiet table for everything sold one at a time */
+.price-head{padding:22px 0 4px}
+.price-head h1{font:700 clamp(4rem,21vw,6.4rem)/.95 Oswald,Assistant,sans-serif;letter-spacing:-.03em}
+.price-head p{font-weight:600;margin-top:26px}
+.cards{--tk:oklch(.76 .06 48);--on:oklch(.16 0 0);background:var(--tk);color:var(--on);border-radius:6px;overflow:hidden}
+.dark .cards{--tk:oklch(.72 .17 305)}
+.cards table{width:100%;border-collapse:collapse;text-align:start}
+.cards thead th{padding:12px 0 8px;font-size:.875rem;font-weight:700;text-align:center}
+.cards thead th:first-child{padding-inline-start:18px;text-align:start}
+.cards tbody th,.cards tbody td{border-top:2px dashed color-mix(in oklab,var(--on) 40%,transparent);padding:16px 0;position:relative;font-weight:700;text-align:center}
+.cards tbody th{padding-inline:18px 8px;text-align:start}
+.cards tbody th:before,.cards .tear:after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.cards tbody th:before{inset-inline-start:-9px}.cards .tear:after{inset-inline-end:-9px}
+.cards td{width:4.4rem;font-size:1.05rem;white-space:nowrap}
+.cards .tear,.cards thead th:last-child{width:6.3rem;border-inline-start:2px dashed color-mix(in oklab,var(--on) 40%,transparent)}
+.cards .tear{font:700 2.5rem/1 Oswald,sans-serif;letter-spacing:-.03em}
+.cards small{font-size:.5em;letter-spacing:0}
+.card-n{display:block;font:700 1.45rem/1.15 Oswald,Assistant,sans-serif}
+.card-v{display:block;font-size:.875rem;font-weight:600}
+.spots{display:grid;grid-template-columns:repeat(4,17px);gap:6px;margin-top:10px}
+.spots i{width:17px;height:17px;border-radius:50%;border:2px solid var(--on)}
+.spots .used{background:var(--bg);border-color:var(--bg)}
+.own{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:14px;font-size:.875rem}
+.cards-foot{padding:14px 18px;background:oklch(.16 0 0);color:oklch(.97 0 0);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;font-weight:600}
+.act{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:4px;background:var(--on);color:var(--tk);font:700 1rem Assistant,sans-serif;letter-spacing:0;white-space:nowrap}
+.cards .tear .act{display:flex;width:max-content;margin:12px auto 0}
+.cards.plain,.dark .cards.plain{--tk:var(--card);--on:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.plain .act{margin-top:12px;max-width:100%;padding:0 10px;white-space:normal;text-align:center;line-height:1.2;background:none;color:var(--on);border:1.5px solid var(--ink)}
+.plain td{font-size:.95rem;white-space:normal;width:25%}
+.plain tbody th{padding-bottom:18px}
+.plain .card-n{font-size:1.15rem}.plain .card-v{color:var(--muted);margin-top:3px}
+.cards.plain .tear{font-size:clamp(1.55rem,7vw,2.2rem);white-space:nowrap}
+.cards.plain table{table-layout:fixed}.plain thead th:first-child{width:46%}.cards.plain thead th:last-child{width:28%}.plain td:not(.tear){padding-inline:4px}
+.plain tbody tr:not(:first-child) .tear:after{content:none}
+.by{font:700 1rem Assistant,sans-serif;letter-spacing:0}
+.todo{margin-top:10px;padding:6px 10px;background:#fde047;color:#111;font-size:.875rem;font-weight:700}
+@media(max-width:359px){.cards .tear{font-size:2.1rem}}
+@media(min-width:560px){.cards .tear,.cards thead th:last-child{width:9rem}.cards td{width:6.5rem}.cards .tear{font-size:3rem}}
+/* overlays */
+.veil{position:fixed;inset:0;background:rgb(0 0 0/.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:430px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border:1px solid var(--line);padding:22px 20px 28px}
+.menu a{display:block;font:700 1.6rem Oswald,Assistant,sans-serif;padding:11px 0;border-bottom:1px solid var(--line)}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:700;z-index:50;white-space:nowrap}
+/* review bar: not part of the site */
+.review{position:fixed;bottom:0;left:0;right:0;z-index:70;background:#fde047;color:#111;font-size:.8rem;font-weight:700;padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.review select{background:#fff;border:1px solid #111;border-radius:6px;padding:4px 6px;color:#111;max-width:46vw}
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<div id="over"></div>
+<div class="review">
+  <span>סקיצה לאישור, לא אתר פעיל</span>
+  <label>מסך <select id="screen"></select></label>
+  <label>מצב <select id="state"></select></label>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const screens={
+ home:["דף הבית",["לא מחוברים","מחוברים","אין שיעורים קרובים"]],
+ auth:["התחברות והרשמה",["התחברות","הרשמה","הרשמה בלי אישור תנאים","פרטים שגויים"]],
+ forgot:["שכחתי סיסמה",["טופס","נשלח"]],
+ reset:["בחירת סיסמה חדשה",["טופס","הסיסמאות לא תואמות","הקישור פג","נשמרה"]],
+ profile:["האזור האישי",["עם מינוי","בלי מינוי","כניסה ראשונה","לא מחוברים"]],
+ lessons:["שיעורים והרשמה",["מחוברים","לא מחוברים","אין שיעורים","שגיאה"]],
+ pricing:["מחירון",["לא מחוברים","עם כרטיסייה"]],
+ terms:["תנאי שימוש",["מפורסם","טרם פורסם"]],
+ health:["הצהרת בריאות",["מפורסם","טרם פורסם"]],
+ manage:["ניהול (מחשב)",["פעיל","לפני ההתחלה"]]
+};
+let cur="home",st=0,filter="הכל";
+const signedIn=()=>!(cur==="auth"||cur==="forgot"||cur==="reset"||(cur==="profile"&&st===3)||(cur==="lessons"&&st===1)||(cur==="pricing"&&st===0));
+const head=(k,h,p="")=>`<div class="head"><small>${k}</small><h1>${h}</h1>${p?`<p>${p}</p>`:""}<hr></div>`;
+const field=(l,type="text",v="",x="")=>`<label class="f">${l}<input type="${type}" value="${v}" ${x}></label>`;
+const google=t=>`<button class="btn line w"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1a6 6 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9zM12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6A6 6 0 0 1 12 6z"/></svg>${t}</button>`;
+function ticket(c,i,solid=c.s==="ok"){
+  const info=`<button class="link sm" data-open="${i}" aria-label="פרטים: ${c.n}, ${c.d}">פרטים</button>`;let act;
+  if(c.out) act=info+`<a class="act quiet" href="${c.out}" target="_blank" rel="noreferrer">לרכישת כרטיס</a>`;
+  else if(!signedIn()) act=c.s==="full"?`<span class="stamp">השיעור מלא</span>`:info+`<a class="act" data-go="auth">התחברות להרשמה</a>`;
+  else if(c.s==="ok"||c.s==="wait") act=`<span class="stamp ${c.s==="wait"?"wait":""}">${c.s==="ok"?"ההרשמה אושרה":"ממתין לאישור"}</span><button class="link sm" data-cancel="${i}">${c.s==="ok"?"ביטול הרשמה":"ביטול הבקשה"}</button>`;
+  else act=c.s==="full"?info+`<span class="stamp">השיעור מלא</span>`:info+`<button class="act" data-registered="${i}">הרשמה</button>`;
+  return `<article class="ticket ${solid&&signedIn()?"solid":""}"><div class="stub"><b>${c.d}</b><span>יום ${c.w}</span></div><div class="body"><h3>${c.n}</h3><div class="t">${c.t}</div><div class="muted sm">${c.l}${left(c)?`<br>${left(c)}`:""}</div><div class="row">${act}</div></div></article>`;
+}
+const left=c=>c.out||c.s?"":c.left===1?"נותר מקום אחד":`נותרו ${c.left} מקומות`;
+const RG="https://ramat-gan.smarticket.co.il/%D7%A1%D7%93%D7%A0%D7%AA_Vogue_New_Way/?id=4726";
+const L={bs:"BeStreet, גינצבורג 3, ראשל״צ",sh:"שנקין 17, תל אביב",bi:"ביאליק 25, סטודיו נעים, רמת גן"};
+const classes=[
+ {d:"30.12",w:"רביעי",n:"שיעור Hip‑Hop פתוח",t:"18:30 – 19:30",l:L.sh,left:5,s:""},
+ {d:"30.12",w:"רביעי",n:"שיעור Hip‑Hop פתוח",t:"19:30 – 20:30",l:L.sh,left:0,s:"full"},
+ {d:"3.1",w:"ראשון",n:"סדנת Vogue New Way",t:"19:45 – 21:00",l:L.bs,left:10,s:"ok"},
+ {d:"6.1",w:"רביעי",n:"שיעור Hip‑Hop פתוח",t:"18:30 – 19:30",l:L.sh,left:10,s:"wait"},
+ {d:"15.1",w:"שישי",n:"סדנת Vogue New Way",t:"13:00 – 14:30",l:L.bi,out:RG,s:""}
+];
+const wa=t=>`https://wa.me/972549847896?text=${encodeURIComponent(t)}`;
+const cards=[
+ {n:1,name:"כניסה אחת",valid:"לשיעור בודד",per:80,ask:"שיעור בודד"},
+ {n:8,name:"8 כניסות",valid:"בתוקף חודשיים",per:60,ask:"כרטיסייה של 8 כניסות"},
+ {n:12,name:"12 כניסות",valid:"בתוקף 3 חודשים",per:50,ask:"כרטיסייה של 12 כניסות"}
+].map(c=>({...c,price:c.n*c.per}));
+const shekel=n=>`<bdi>${n}<small> ₪</small></bdi>`;
+const site=()=>`<a class="act" data-go="lessons" data-to="${signedIn()?0:1}">הרשמה</a>`;
+const once=[
+ ["סדנת Vogue New Way",L.bs,site,[["בהרשמה מראש",shekel(80)]]],
+ ["סדנת Vogue New Way",L.bi,()=>`<a class="act" href="${RG}" target="_blank" rel="noreferrer">לרכישת כרטיס</a>`,[["תושבי רמת גן",shekel(20)],["תושבי חוץ",shekel(40)]]],
+ ["Hip-Hop, שיעור פתוח",L.sh,site,[["חברות Hip‑Hop Club",shekel(75)],["חיצוניים",shekel(150)]]],
+ ["שיעור פרטי או קבוצה סגורה","",()=>`<a class="act" href="${wa("היי עדן, אשמח לתאם שיעור פרטי או קבוצה סגורה")}" target="_blank" rel="noreferrer">הודעה לעדן</a>`,[["לפי הפורמט",`<span class="by">בתיאום</span>`]]]
+];
+const mine=()=>classes.map((c,i)=>["ok","wait"].includes(c.s)?ticket(c,i,false):"").join("")||`<div class="note">אין הרשמות קרובות. <a class="link" data-go="lessons">לשיעורים</a></div>`;
+const views={
+home:()=>`<iframe class="real" title="דף הבית" src="site/index.html${["","?member","?empty"][st]}"></iframe>`,
+manage:()=>`<iframe class="real" title="ניהול" src="manage.html${st===1?"?empty":""}"></iframe>`,
+auth:()=>{const up=st===1||st===2;return head("החשבון שלי",up?"יצירת חשבון":"התחברות",up?"חשבון אחד להרשמה לשיעורים ולמעקב אחרי המינוי.":"להרשמה לשיעורים ולאזור האישי.")+
+`<div class="tabs"><button class="${up?"":"on"}" data-st="0">התחברות</button><button class="${up?"on":""}" data-st="1">הרשמה</button></div>
+${st===3?`<div class="note err" role="alert">האימייל או הסיסמה אינם נכונים.</div>`:""}
+${up?`<label class="c"><input type="checkbox"><span>קראתי ואני מאשר/ת את <a class="link" data-go="terms">תנאי השימוש</a>. מאשרים פעם אחת, לכל השיעורים.</span></label>${st===2?`<p class="sm" style="color:var(--err);margin:-8px 0 14px">צריך לאשר את התנאים לפני יצירת החשבון.</p>`:""}`:""}
+${google(up?"הרשמה עם Google":"המשך עם Google")}<div class="or">או עם אימייל</div>
+${field("אימייל","email","","dir='ltr'")}${field("סיסמה","password","","dir='ltr'")}
+${up?"":`<p style="margin:-4px 0 16px"><a class="link sm" data-go="forgot">שכחתי סיסמה</a></p>`}
+<button class="btn w" data-go="profile" data-to="${up?2:0}">${up?"יצירת חשבון":"התחברות"}</button>`},
+forgot:()=>st===1?head("איפוס סיסמה","כדאי לבדוק את המייל")+`<div class="note" role="status">אם יש חשבון עם המייל הזה, שלחנו אליו קישור. הקישור תקף לשעה אחת.</div><a class="link" data-go="auth">לחזור להתחברות</a>`
+:head("איפוס סיסמה","שכחת את הסיסמה?","מזינים את המייל של החשבון, ואשלח קישור לבחירת סיסמה חדשה.")+field("אימייל","email","","dir='ltr'")+`<div class="note muted sm">✓ בדיקת אנוש (Cloudflare)</div><button class="btn w" data-st="1">לשלוח קישור</button><p style="margin-top:18px"><a class="link sm" data-go="auth">לחזור להתחברות</a></p>`,
+reset:()=>{if(st===2)return head("איפוס סיסמה","בחירת סיסמה חדשה")+`<div class="note err" role="alert">תוקף הקישור פג, או שכבר נעשה בו שימוש.</div><a class="btn w" data-go="forgot">לבקש קישור חדש</a>`;
+if(st===3)return head("איפוס סיסמה","הסיסמה נשמרה","אפשר להיכנס עם הסיסמה החדשה.")+`<a class="btn w" data-go="auth">להתחברות</a>`;
+return head("איפוס סיסמה","בחירת סיסמה חדשה","היא מחליפה את הקודמת, וכל החיבורים הקיימים לחשבון מתנתקים.")+field("סיסמה חדשה","password","12345678")+`<p class="muted sm" style="margin:-8px 0 14px">8 עד 72 תווים. כל אות עברית נספרת כשתיים.</p>`+field("הסיסמה החדשה, שוב","password",st===1?"1234":"12345678")+(st===1?`<p class="sm" style="color:var(--err);margin:-8px 0 14px">שתי הסיסמאות אינן תואמות.</p>`:"")+`<button class="btn w" data-st="3">לשמור את הסיסמה</button>`},
+profile:()=>{if(st===3)return head("האזור האישי","עוד לא התחברת")+`<a class="btn w" data-go="auth">התחברות</a>`;
+if(st===2)return head("השלמת פרטים","איך לקרוא לך?","שני פרטים קצרים, ואפשר להתחיל.")+field("שם")+field("טלפון (לא חובה)","tel","","dir='ltr'")+`<button class="btn w" data-st="0" data-toast="הפרופיל נשמר">סיום</button>`;
+return head("האזור האישי","היי, נועה")+
+(st===0?`<div class="ticket solid"><div class="stub"><b>5</b><span>כניסות נותרו</span></div><div class="body"><h3>כרטיסייה 12 כניסות</h3><div class="sm">לשיעורי Hip‑Hop בשנקין 17<br>בתוקף עד 8.2.2027</div><span class="spots" role="img" aria-label="7 מתוך 12 נוצלו">${Array.from({length:12},(_,k)=>`<i class="${k<7?"used":""}"></i>`).join("")}</span></div></div>`:`<div class="note">אין כרגע מינוי פעיל. <a class="link" data-go="pricing">למחירון</a></div>`)+
+`<h2 class="s">ההרשמות שלי</h2>${mine()}
+<h2 class="s">הפרטים שלי</h2>${field("שם","text","נועה כהן")}${field("טלפון","tel","050-0000000","dir='ltr'")}${field("תאריך לידה","date","1998-04-12")}${field("אימייל","email","noa@example.com","dir='ltr' readonly")}<button class="btn w" data-toast="הפרופיל נשמר">שמירת שינויים</button>
+<h2 class="s">הצהרת בריאות</h2><div class="note" id="health"><p>אפשר לחתום כאן על הצהרת הבריאות. החתימה לבחירתך.</p><label class="c" style="margin-top:10px"><input type="checkbox" data-enable="sign">קראתי ואני מאשר/ת את <a class="link" data-go="health">הצהרת הבריאות</a></label><button class="btn line" id="sign" disabled data-signed>חתימה על ההצהרה</button></div>
+<p style="margin-top:34px"><button class="btn line w" data-go="home" data-toast="התנתקת מהחשבון">התנתקות</button></p>`},
+lessons:()=>{const h=head("שיעורים","להירשם לשיעור","לחיצה אחת שולחת בקשה, ועדן מאשרת.");
+if(st===2)return h+`<div class="note">השיעורים יופיעו כאן בקרוב. אין כרגע שיעורים פתוחים להרשמה.</div>`;
+if(st===3)return h+`<div class="note err" role="alert">לא הצלחנו לטעון את השיעורים.</div><button class="btn line w" data-st="0">ניסיון נוסף</button>`;
+return h+`<div class="seg">${["הכל","Hip-Hop","Vogue"].map(f=>`<button class="${filter===f?"on":""}" data-filter="${f}">${f}</button>`).join("")}</div>`+classes.map((c,i)=>filter==="הכל"||c.n.replace("‑","-").includes(filter)?ticket(c,i):"").join("")+`<div class="note">לא מסתדר להגיע? יש קבוצת וואטסאפ עם מידע על הסדנאות הבאות. <a class="link">להצטרפות</a></div>`},
+pricing:()=>{const mine=st===1;
+const spots=(n,used=0)=>`<span class="spots" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${k<used?"used":""}"></i>`).join("")}</span>`;
+return `<div class="price-head"><h1>מחירון</h1><p>התשלום ישירות לעדן, לא דרך האתר.</p></div>
+<section aria-labelledby="cards-h"><h2 class="s" id="cards-h">כרטיסיות</h2>
+<div class="cards"><table>
+<thead><tr><th scope="col">כניסות</th><th scope="col">לשיעור</th><th scope="col">מחיר</th></tr></thead>
+<tbody>${cards.map(c=>{const own=mine&&c.n===12;return `<tr><th scope="row"><span class="card-n">${c.name}</span><span class="card-v">${c.valid}</span>${spots(c.n,own?7:0)}${own?`<a class="own" data-go="profile"><span class="stamp">הכרטיסייה שלך</span> נותרו 5 כניסות</a>`:""}</th><td><bdi>${c.per} ₪</bdi></td><td class="tear">${shekel(c.price)}<a class="act" href="${wa(`היי עדן, אשמח לרכוש ${c.ask} ב-${c.price} ₪`)}" target="_blank" rel="noreferrer" aria-label="לרכישה בוואטסאפ: ${c.ask}, ${c.price} ₪">לרכישה</a></td></tr>`}).join("")}</tbody></table>
+<p class="cards-foot">הכרטיסיות לשיעורי Hip‑Hop בשנקין 17, כניסה אחת לכל שיעור. הכפתור פותח הודעת וואטסאפ מוכנה לעדן.</p></div>
+<p class="todo">לבדיקה: תוקף הכרטיסיות הוא לדוגמה.</p></section>
+<section aria-labelledby="once-h"><h2 class="s" id="once-h">שיעורים וסדנאות</h2>
+<div class="cards plain"><table class="once"><thead><tr><th scope="col">שיעור</th><th scope="col">למי</th><th scope="col">מחיר</th></tr></thead>
+${once.map(([t,l,act,rows])=>`<tbody>${rows.map(([who,p],k)=>`<tr>${k?"":`<th scope="rowgroup" rowspan="${rows.length}"><span class="card-n">${t}</span><span class="card-v">${l}</span>${act()}</th>`}<td>${who}</td><td class="tear">${p}</td></tr>`).join("")}</tbody>`).join("")}</table></div></section>`},
+terms:()=>doc("תנאי שימוש","תנאי השימוש"),
+health:()=>doc("הצהרת בריאות","הצהרת הבריאות")
+};
+function doc(t,the){return st===1?head("מסמכים",t)+`<div class="note">${the} עדיין לא פורסמו.</div>`:head("מסמכים · גרסה 1",t)+["כללי","הרשמה וביטולים","אחריות"].map((h,i)=>`<h2 class="s">${i+1}. ${h}</h2><p class="muted">כאן יופיע הנוסח של עדן. זהו טקסט ממלא מקום להמחשת המבנה בלבד.</p>`).join("")}
+function render(){
+  const icon=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+  $("#app").innerHTML=`<header class="top"><a class="d" data-go="home" data-to="${signedIn()?1:0}">Eden Dafna Goren</a><div class="icons">
+  <button class="ib" data-theme aria-label="מצב תצוגה">${icon('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>')}</button>
+  <button class="ib d sm" data-toast="עברית · English · Русский" aria-label="שפה">HE</button>
+  <button class="ib" data-go="${signedIn()?"profile":"auth"}" aria-label="חשבון">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>')}</button>
+  <button class="ib" data-menu aria-label="תפריט">${icon('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button></div></header><main>${views[cur]()}</main>`;
+  $("#app").classList.toggle("home",cur==="home"||cur==="manage");
+  $("#screen").value=cur;
+  $("#state").innerHTML=screens[cur][1].map((s,i)=>`<option value="${i}">${s}</option>`).join("");
+  $("#state").value=st;
+}
+function go(s,n=0){cur=s;st=n;$("#over").innerHTML="";history.replaceState(null,"",`#${s}/${n}`);render();scrollTo(0,0)}
+function toast(t){document.querySelector(".toast")?.remove();const e=document.createElement("div");e.className="toast";e.textContent=t;e.setAttribute("role","status");document.body.append(e);setTimeout(()=>e.remove(),2200)}
+function sheet(html){$("#over").innerHTML=`<div class="veil"><div class="sheet" role="dialog" aria-modal="true"><div class="row" style="margin:0 0 12px"><span></span><button class="link" data-close>סגירה</button></div>${html}</div></div>`}
+function detail(i){const c=classes[i];sheet(`<small class="d" style="color:var(--ink)">פרטי שיעור · ${c.w} ${c.d}</small><h2 class="s" style="margin:6px 0 10px">${c.n}</h2>
+${[["שעה",`<bdi dir="ltr">${c.t}</bdi>`],["מיקום",c.l],...(c.out?[]:[["מקומות",left(c)||(c.s==="full"?"השיעור מלא":"המקום שלך שמור")],["הרשמה","באישור עדן"],["ביטול","עד 12 שעות לפני השיעור"]])].map(([a,b])=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`).join("")}
+${!c.s&&!c.out&&signedIn()?`<button class="btn w" style="margin-top:18px" data-registered="${i}">הרשמה</button>`:""}`)}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("a,button");
+  if(e.target.classList.contains("veil")){$("#over").innerHTML="";return}
+  if(!t)return;
+  const d=t.dataset;
+  if(d.toast)toast(d.toast);
+  if(d.go)return go(d.go,+(d.to||0));
+  if(d.st!==undefined)return go(cur,+d.st);
+  if(d.filter){filter=d.filter;return render()}
+  if(d.open!==undefined)return detail(+d.open);
+  if(d.close!==undefined)$("#over").innerHTML="";
+  if(d.theme!==undefined){document.documentElement.classList.toggle("dark");render()}
+  if(d.menu!==undefined)sheet(`<nav class="menu"><a data-go="home" data-to="${signedIn()?1:0}">בית</a><a data-go="lessons">שיעורים</a><a data-go="pricing" data-to="${signedIn()?1:0}">מחירון</a><a data-go="${signedIn()?"profile":"auth"}">${signedIn()?"האזור האישי":"התחברות / הרשמה"}</a><a data-go="terms">תנאי שימוש</a><a data-go="health">הצהרת בריאות</a></nav>${signedIn()?`<button class="btn line w" style="margin-top:18px" data-go="home" data-toast="התנתקת מהחשבון">התנתקות</button>`:""}`);
+  if(d.registered!==undefined){classes[+d.registered].s="wait";$("#over").innerHTML="";render();toast("הבקשה נשלחה לאישור")}
+  if(d.cancel!==undefined){const c=classes[+d.cancel];toast(c.s==="ok"?"ההרשמה בוטלה":"הבקשה בוטלה");c.s="";render()}
+  if(d.signed!==undefined){$("#health").innerHTML=`<span class="stamp ok">נחתם</span><p style="margin-top:8px">חתמת על הצהרת הבריאות העדכנית (גרסה 1).</p>`}
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset.enable)document.getElementById(e.target.dataset.enable).disabled=!e.target.checked;
+  if(e.target.id==="screen")go(e.target.value);
+  if(e.target.id==="state")go(cur,+e.target.value);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#over").innerHTML=""});
+addEventListener("message",e=>{if(e.source===$("iframe")?.contentWindow&&screens[e.data?.go])go(e.data.go,e.data.go==="pricing"&&cur==="home"&&st===1?1:0)});
+$("#screen").innerHTML=Object.entries(screens).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+const [h,n]=location.hash.slice(1).split("/");
+go(screens[h]?h:"home",+n||0);
+</script>
+</body>
+</html>

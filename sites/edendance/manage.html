@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ניהול · עדן דפנה גורן</title>
+<link rel="icon" href="site/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:oklch(.99 0 0);--fg:oklch(.16 0 0);--card:oklch(.965 0 0);--muted:oklch(.45 0 0);--ink:oklch(.5 .08 48);--tk:oklch(.76 .06 48);--on:oklch(.16 0 0);--line:oklch(.87 0 0);--err:oklch(.5 .19 27);--perf:color-mix(in oklab,var(--fg) 28%,transparent)}
+.dark{--bg:oklch(.14 0 0);--fg:oklch(.96 0 0);--card:oklch(.19 0 0);--muted:oklch(.74 0 0);--ink:oklch(.76 .15 305);--tk:oklch(.72 .17 305);--line:oklch(.29 0 0);--err:oklch(.74 .16 27);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 Assistant,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,h3,.d{font-family:Oswald,Assistant,sans-serif;font-weight:700;line-height:1.1}
+.muted{color:var(--muted)}.sm{font-size:.875rem}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);height:100vh;padding-bottom:var(--review,0px)}
+/* nav */
+nav{display:flex;flex-direction:column;padding:26px 14px 18px;border-inline-end:1px solid var(--line);overflow:auto}
+nav .brand{padding:0 10px 24px;font-size:1.35rem}
+nav button,nav a{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:0 10px;border-radius:4px;font-weight:600;text-align:start;text-decoration:none}
+nav button:hover,nav a:hover{background:var(--card)}
+nav button[aria-current]{background:var(--fg);color:var(--bg)}
+nav .n{min-width:24px;padding:0 6px;border-radius:4px;background:var(--tk);color:var(--on);font-size:.875rem;text-align:center}
+nav hr{border:0;border-top:1px solid var(--line);margin:12px 10px}
+nav .end{margin-top:auto}
+/* panes: the detail is the stub, torn off along a perforation */
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(430px,.82fr);min-height:0;min-width:0}
+main.one{grid-template-columns:minmax(0,1fr)}
+.pane{overflow:auto;padding:26px 28px 40px;min-width:0}
+.pane.detail{border-inline-start:2px dashed var(--perf)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:2.1rem}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:4px;border:1.5px solid color-mix(in oklab,var(--fg) 38%,transparent);font-weight:700;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--fg)}
+.btn.go{background:var(--tk);border-color:var(--tk);color:var(--on)}
+.btn.bad{color:var(--err);border-color:var(--err)}
+.btn.s{min-height:34px;padding:0 12px;font-size:.9rem}
+.btn:disabled{opacity:.4;cursor:default}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:34px}
+.seg{display:inline-flex;border-bottom:1px solid var(--line);margin-bottom:12px}
+.seg button{padding:8px 14px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent}
+.seg button[aria-pressed=true]{color:var(--fg);border-color:var(--tk)}
+input,select,textarea{width:100%;min-height:42px;padding:8px 12px;background:var(--bg);border:1px solid color-mix(in oklab,var(--fg) 35%,transparent);border-radius:4px}
+textarea{resize:vertical;line-height:1.55}
+input[type=checkbox],input[type=radio]{width:18px;min-height:18px;height:18px;accent-color:var(--tk);flex:none}
+/* tables */
+table{width:100%;border-collapse:collapse}
+thead th{padding:8px 10px;font-size:.875rem;font-weight:600;color:var(--muted);text-align:start;border-bottom:1px solid var(--line)}
+tbody td,tbody th{padding:11px 10px;border-bottom:1px solid var(--line);text-align:start;font-weight:400;vertical-align:middle}
+.pick tbody tr{cursor:pointer}
+.pick tbody tr:hover{background:var(--card)}
+.pick tbody tr.on{background:var(--card);box-shadow:inset -4px 0 0 var(--tk)}
+.pick tbody th button{font-weight:700;text-align:start}
+.wk td{padding:18px 10px 6px;font:700 1rem Oswald,Assistant,sans-serif;color:var(--ink);cursor:default}
+.pick tbody tr.wk:hover{background:none}
+.num{font:700 1.15rem Oswald,Assistant,sans-serif;white-space:nowrap}
+tr.off .num,tr.off th,tr.off .place{text-decoration:line-through;color:var(--muted)}
+td.act{text-align:end;white-space:nowrap}
+td.act>*{margin-inline-start:6px}
+.st{display:inline-block;padding:1px 8px;border:1.5px solid currentColor;border-radius:3px;font-size:.875rem;font-weight:700;white-space:nowrap}
+.st.hot{background:var(--tk);border-color:var(--tk);color:var(--on)}.st.err{color:var(--err)}.st.dash{border-style:dashed;color:var(--muted)}
+/* ticket */
+.tk{--cut:calc(100% - 108px);display:grid;grid-template-columns:108px minmax(0,1fr);background:var(--tk);color:var(--on);border-radius:6px;mask:radial-gradient(circle 10px at var(--cut) 0,#0000 97%,#000),radial-gradient(circle 10px at var(--cut) 100%,#0000 97%,#000);mask-composite:intersect}
+.tk .stub{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-inline-end:2px dashed rgb(0 0 0/.4);padding:16px 6px;font-weight:700}
+.tk .stub b{font:700 2.35rem/1 Oswald,sans-serif}
+.tk .in{padding:16px 18px;font-weight:600}
+.tk h2{font-size:1.5rem;margin-bottom:4px}
+.tk.off{background:var(--card);color:var(--muted)}.tk.off h2,.tk.off b{text-decoration:line-through}.tk.off .stub{border-color:var(--perf)}
+.spots{display:grid;grid-template-columns:repeat(6,16px);gap:6px;margin-top:10px}
+.spots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--on)}
+.spots i.u{background:var(--on)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 26px}
+.detail h3{font-size:1.2rem;margin:26px 0 8px}
+.detail h3:first-child{margin-top:0}
+.rowhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px}.rowhead h3{margin:0}
+.note{border:1.5px dashed var(--perf);border-radius:4px;padding:12px 14px;margin:14px 0;font-weight:600}
+.empty{padding:60px 20px;text-align:center;max-width:430px;margin:0 auto}.empty h2{font-size:1.6rem;margin-bottom:8px}.empty .btn{margin-top:18px}
+/* cards sheet */
+.sheet{background:var(--tk);color:var(--on);border-radius:6px;overflow:hidden}
+.sheet th,.sheet td,.sheet thead th{border-bottom:0;color:inherit}
+.sheet tbody td,.sheet tbody th{border-top:2px dashed rgb(0 0 0/.38);padding:16px 14px;font-weight:600;position:relative}
+.sheet tbody th:before,.sheet tbody td:last-child:after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.sheet tbody th:before{inset-inline-start:-9px}.sheet tbody td:last-child:after{inset-inline-end:-9px}
+.pick.sheet tbody tr:hover{background:rgb(255 255 255/.12)}.pick.sheet tbody tr.on{background:rgb(255 255 255/.24);box-shadow:none}
+.sheet .num{font-size:1.5rem}
+.sheet :focus-visible{outline-color:var(--on)}
+/* forms */
+.f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f label{display:block;font-size:.9rem;font-weight:600}
+.f label>input,.f label>select,.f label>textarea{margin-top:5px;font-weight:400}
+.f .w{grid-column:1/-1}
+.ck{display:flex!important;gap:10px;align-items:center;min-height:36px;font-size:1rem!important}
+.ck input{margin:0!important}
+.days{display:flex;gap:6px;margin-top:5px}
+.days label{flex:1}.days input{position:absolute;opacity:0;width:1px}.days span{display:grid;place-items:center;height:42px;border:1px solid color-mix(in oklab,var(--fg) 35%,transparent);border-radius:4px;cursor:pointer}
+.days input:checked+span{background:var(--tk);color:var(--on);border-color:var(--tk)}.days input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+dialog{margin:auto;width:min(620px,calc(100vw - 24px));max-height:88vh;overflow:auto;padding:26px;background:var(--bg);color:var(--fg);border:1px solid color-mix(in oklab,var(--fg) 30%,transparent);border-radius:6px}
+dialog::backdrop{background:rgb(0 0 0/.62)}
+dialog h2{font-size:1.6rem;margin-bottom:6px}
+dialog p{margin-bottom:14px}
+dialog .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
+.toast{position:fixed;bottom:calc(24px + var(--review,0px));left:50%;transform:translateX(-50%);z-index:9;background:var(--fg);color:var(--bg);padding:11px 20px;border-radius:4px;font-weight:700}
+.back{display:none}
+/* a phone can still open a class, approve and mark attendance */
+@media(max-width:1000px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ nav{flex-direction:row;align-items:center;padding:8px;gap:2px;border:0;border-bottom:1px solid var(--line);overflow-x:auto}
+ nav .brand,nav hr{display:none}nav button,nav a{white-space:nowrap;gap:8px}nav .end{margin:0;display:flex}
+ main{grid-template-columns:minmax(0,1fr)}
+ .pane{padding:18px 14px 40px}.pane.detail{border:0;display:none}
+ main.open .list{display:none}main.open .detail{display:block}
+ .back{display:inline-block;margin-bottom:12px}
+ .hide{display:none}
+ .sheet tbody td:nth-last-child(2):after{content:"";position:absolute;top:-10px;inset-inline-end:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+}
+@media(max-width:560px){.f{grid-template-columns:1fr}.list td,.list tbody th,.list thead th{padding-inline:5px}td.act{white-space:normal}td.act>*{margin-block:3px}.tk .stub b{font-size:2rem}.tk{--cut:calc(100% - 88px);grid-template-columns:88px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<dialog id="dlg"></dialog>
+<script>
+// Mockup only: sample people and classes, kept in memory. Every action shown maps to an existing ClassKit manager call.
+const $=(s,r=document)=>r.querySelector(s);
+const EMPTY=new URLSearchParams(location.search).has("empty");
+const TODAY="2026-12-27";
+const iso=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const dow=d=>new Date(d+"T12:00:00Z").getUTCDay();
+const DAY=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"],DL=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+const dm=d=>{const[,m,x]=d.split("-").map(Number);return`${x}.${m}`};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const ltr=s=>`<bdi dir="ltr">${s}</bdi>`;
+const PL={sh:"שנקין 17, תל אביב",bs:"BeStreet, גינצבורג 3, ראשל״צ",bi:"סטודיו נעים, ביאליק 25, רמת גן"};
+const POLICY={approval_required:"כל הרשמה מחכה לאישור שלך",member_auto_approve:"בעלי כרטיסייה מאושרים מיד"};
+
+let types=[
+ {id:"k1",name:"כניסה אחת",stock:1,days:null,tpl:"t1",renew:false},
+ {id:"k8",name:"כרטיסייה 8 כניסות",stock:8,days:60,tpl:"t1",renew:false},
+ {id:"k12",name:"כרטיסייה 12 כניסות",stock:12,days:90,tpl:"t1",renew:false}];
+let tpls=[
+ {id:"t1",name:"שיעור Hip-Hop פתוח",place:PL.sh,cap:14,min:60,policy:"approval_required",desc:"שיעור פתוח לכל הרמות. אין צורך בניסיון קודם.",on:true},
+ {id:"t2",name:"סדנת Vogue New Way",place:PL.bs,cap:16,min:75,policy:"approval_required",desc:"ארבעת האלמנטים של הסגנון, טכניקת ידיים ופרפורמנס.",on:true}];
+let rules=[
+ {id:"r1",tpl:"t1",days:[3],time:"18:30",min:60,from:"2026-12-02",to:"2027-03-31",on:true,skip:["2027-01-20"]},
+ {id:"r2",tpl:"t1",days:[3],time:"19:30",min:60,from:"2026-12-02",to:"2027-03-31",on:true,skip:["2027-01-20"]}];
+const NAMES=["נועה כהן","מאיה לוי","תמר אברהם","ליאור שגב","יעל פרץ","דניאל רון","שירה גל","אורי ברק","רוני אלון","הילה דוד","עמית נוי","גילי שחר","ענבר טל","עדי מור","נטע ארז","קרן בר"];
+let people=NAMES.map((n,i)=>({id:"p"+i,name:n,phone:`050-000-01${String(i+10)}`,mail:i%5===4?"":`guest${i+1}@example.com`,acc:i%5!==4,sign:i%5!==4&&i%4!==3?{n:1,d:iso("2026-12-02",i)}:null,on:i!==15,card:[4,9,14].includes(i)?null:{t:i%3===0?"k12":"k8",left:i===0?5:1+(i*3)%7,total:i%3===0?12:8,to:""},log:[]}));
+people.forEach(p=>{if(!p.card)return;const c=p.card,used=c.total-c.left;p.log=Array.from({length:used},(_,k)=>({d:iso("2026-12-23",-7*k),t:"הרשמה לשיעור Hip-Hop פתוח",n:-1}));const from=iso("2026-12-22",-7*Math.max(0,used-1));p.log.push({d:from,t:"כרטיסייה חדשה",n:c.total});c.to=iso(from,c.total===12?90:60)});
+const ros=(from,n,pend=[])=>[...Array.from({length:n},(_,k)=>({p:"p"+((from+k)%15),s:"ok"})),...pend.map(k=>({p:"p"+k,s:"pending"}))];
+let classes=[
+ {id:"c1",tpl:"t1",date:"2026-12-30",a:"18:30",b:"19:30",cap:14,rs:ros(1,9,[11,14]),st:"live",rule:"r1"},
+ {id:"c2",tpl:"t1",date:"2026-12-30",a:"19:30",b:"20:30",cap:14,rs:ros(1,14),st:"live",rule:"r2"},
+ {id:"c3",tpl:"t2",date:"2027-01-03",a:"19:45",b:"21:00",cap:16,rs:ros(0,6),st:"live"},
+ {id:"c4",tpl:"t1",date:"2027-01-06",a:"18:30",b:"19:30",cap:14,rs:ros(5,4,[0]),st:"live",rule:"r1"},
+ {id:"c5",tpl:"t1",date:"2027-01-06",a:"19:30",b:"20:30",cap:14,rs:ros(2,7),st:"live",rule:"r2"},
+ {id:"c6",tpl:"t1",date:"2027-01-13",a:"18:30",b:"19:30",cap:14,rs:[],st:"live",rule:"r1"},
+ {id:"c7",tpl:"t1",date:"2027-01-13",a:"19:30",b:"20:30",cap:14,rs:ros(8,2),st:"live",rule:"r2"},
+ {id:"c8",tpl:"t2",date:"2027-01-24",a:"19:45",b:"21:00",cap:16,rs:[],st:"draft"},
+ {id:"c0",tpl:"t1",date:"2026-12-23",a:"18:30",b:"19:30",cap:14,rs:ros(0,8),st:"live",rule:"r1",att:"open"},
+ {id:"c9",tpl:"t1",date:"2026-12-23",a:"19:30",b:"20:30",cap:14,rs:ros(4,6).map((r,i)=>({...r,in:i!==2})),st:"live",rule:"r2",att:"done"}
+].map(c=>({...c,name:tpls.find(t=>t.id===c.tpl).name,place:tpls.find(t=>t.id===c.tpl).place}));
+let decided=[{p:"p6",c:"c1",s:"ok",d:"2026-12-26"},{p:"p9",c:"c5",s:"no",d:"2026-12-25"}];
+let docs={terms:{name:"תנאי שימוש",body:"ההרשמה לשיעור נכנסת לתוקף אחרי אישור.\n\nאפשר לבטל הרשמה עד 12 שעות לפני תחילת השיעור.",v:[{n:2,d:"2026-12-20"},{n:1,d:"2026-12-01"}],dirty:false},
+ health:{name:"הצהרת בריאות",body:"אני מצהיר/ה שמצבי הבריאותי מאפשר לי להשתתף בשיעורי ריקוד.",v:[{n:1,d:"2026-12-01"}],dirty:true}};
+let changes=[{t:"להחליף את התמונה בחלק של תכירו אותי",k:"משהו חדש",s:"בטיפול",d:"2026-12-24"},{t:"סרטון Vogue השלישי לא נטען בטלפון",k:"משהו לא עובד",s:"בוצע",d:"2026-12-18"}];
+let cutoff=12;
+if(EMPTY){types=[];tpls=[];rules=[];people=[];classes=[];decided=[];changes=[];docs.terms.v=[];docs.health.v=[];docs.terms.body=docs.health.body=""}
+
+const S={scr:"classes",cls:"c1",cust:"p0",tpl:"t1",type:"k12",doc:"terms",lang:"he",past:false,gone:true,q:"",reqTab:"wait",open:false};
+const P=id=>people.find(p=>p.id===id),C=id=>classes.find(c=>c.id===id),T=id=>tpls.find(t=>t.id===id),K=id=>types.find(t=>t.id===id);
+const okN=c=>c.rs.filter(r=>r.s==="ok").length,pendN=c=>c.rs.filter(r=>r.s==="pending").length;
+const pending=()=>classes.filter(c=>c.st==="live"&&c.date>=TODAY).flatMap(c=>c.rs.filter(r=>r.s==="pending").map(r=>({c,r})));
+const cardTxt=p=>p.card?`נותרו ${p.card.left} מתוך ${p.card.total}`:"בלי כרטיסייה";
+const covers=(p,c)=>{const t=K(p.card?.t)?.tpl;return!!p.card&&(!t||t===c.tpl)};
+const cardFor=(p,c)=>p.card&&!covers(p,c)?"הכרטיסייה לא כוללת את השיעור":cardTxt(p);
+const signTxt=p=>p.sign?`נחתמה ב-${ltr(dm(p.sign.d)+"."+p.sign.d.slice(0,4))}, גרסה ${p.sign.n}`:"לא נחתמה";
+const spots=(left,total)=>`<span class="spots" role="img" aria-label="נוצלו ${total-left} מתוך ${total}">${Array.from({length:total},(_,i)=>`<i class="${i<total-left?"u":""}"></i>`).join("")}</span>`;
+const byTime=(a,b)=>(a.date+a.a).localeCompare(b.date+b.a);
+const hm=(t,m)=>{const[h,x]=t.split(":").map(Number),e=h*60+x+ +m;return`${String(Math.floor(e/60)%24).padStart(2,"0")}:${String(e%60).padStart(2,"0")}`};
+const occ=(r,n=8)=>{const o=[];for(let d=r.from>TODAY?r.from:TODAY;o.length<n&&(!r.to||d<=r.to)&&d<"2028";d=iso(d,1))if(r.days.includes(dow(d)))o.push(d);return o};
+const empty=(h,p,b="")=>`<div class="empty"><h2>${h}</h2><p class="muted">${p}</p>${b}</div>`;
+const back='<button class="link back" data-back>חזרה לרשימה</button>';
+
+/* ---------- screens ---------- */
+const V={
+classes(){
+ const all=classes.filter(c=>S.past?c.date<TODAY:c.date>=TODAY).filter(c=>S.gone||c.st!=="off").sort(byTime);if(S.past)all.reverse();
+ let wk="";const rows=all.map(c=>{const start=iso(c.date,-dow(c.date));let h="";if(start!==wk){wk=start;h=`<tr class="wk"><td colspan="5">${start===TODAY?"השבוע":`${ltr(dm(start)+" - "+dm(iso(start,6)))}`}</td></tr>`}
+  const n=pendN(c),st=c.st==="off"?'<span class="st err">בוטל</span>':c.st==="draft"?'<span class="st dash">טיוטה</span>':c.att==="open"?'<span class="st hot">חסרה נוכחות</span>':n?`<span class="st hot">${n===1?"בקשה אחת":n+" בקשות"}</span>`:okN(c)>=c.cap?'<span class="st">מלא</span>':"";
+  return h+`<tr data-sel="cls:${c.id}" class="${c.id===S.cls?"on ":""}${c.st==="off"?"off":""}"><td class="num">${ltr(dm(c.date))}<span class="muted sm" style="font-family:Assistant"> ${DL[dow(c.date)]}</span></td><td class="num">${c.a}</td><th scope="row"><button>${esc(c.name)}</button><div class="muted sm place">${esc(c.place)}</div></th><td class="hide">${okN(c)} מתוך ${c.cap}</td><td>${st}</td></tr>`}).join("");
+ const list=`<div class="top"><h1>שיעורים</h1><div class="tools"><button class="btn go" data-do="newClass">שיעור חדש</button></div></div>`+(classes.length?`<div class="top" style="margin:0"><div class="seg"><button aria-pressed="${!S.past}" data-set="past:">קרובים</button><button aria-pressed="${S.past}" data-set="past:1">עברו</button></div><label class="ck"><input type="checkbox" data-gone ${S.gone?"checked":""}>להציג מבוטלים</label></div>
+ <table class="pick"><thead><tr><th>תאריך</th><th>שעה</th><th>שיעור</th><th class="hide">רשומים</th><th>מצב</th></tr></thead><tbody>${rows}</tbody></table>`:empty("עוד אין שיעורים","מתחילים מתבנית: השם, המקום ומספר המקומות נשמרים פעם אחת, וכל שיעור נפתח ממנה.",'<button class="btn go" data-do="newTpl">יצירת תבנית ראשונה</button>'));
+ const c=C(S.cls);return[list,c?this.oneClass(c):""]},
+oneClass(c){
+ const att=c.att==="open",done=c.att==="done",off=c.st==="off",ok=c.rs.filter(r=>r.s==="ok"),pd=c.rs.filter(r=>r.s==="pending");
+ const row=r=>{const p=P(r.p);return`<tr><th scope="row"><strong>${esc(r.trial||p.name)}</strong><div class="muted sm">${r.trial?"שיעור ניסיון":cardFor(p,c)+(p.sign?"":`<br>בלי הצהרת בריאות`)}</div></th>${
+  r.s==="pending"?`<td class="act"><button class="btn go s" data-do="approve:${c.id}:${r.p}">אישור</button><button class="btn s" data-do="reject:${c.id}:${r.p}">דחייה</button></td>`
+  :att?`<td class="act"><label class="ck" style="justify-content:flex-end"><input type="checkbox" data-in="${c.id}:${c.rs.indexOf(r)}" ${r.in?"checked":""}>נכח/ה</label></td>`
+  :done?`<td class="act">${r.in?"נכח/ה":'<span class="muted">לא הגיע/ה</span>'}</td>`
+  :off?`<td class="act"><a class="btn s" target="_blank" rel="noreferrer" href="https://wa.me/?text=${encodeURIComponent(`היי ${p.name.split(" ")[0]}, ${c.name} ב-${dm(c.date)} בשעה ${c.a} בוטל. הכניסה חזרה לכרטיסייה.`)}">הודעת וואטסאפ</a></td>`
+  :`<td class="act"><button class="btn s" data-do="unreg:${c.id}:${r.p}">הסרה</button></td>`}</tr>`};
+ const acts=off?`<button class="btn bad s" data-do="delClass:${c.id}">מחיקה לצמיתות</button>`:done?"":att?`<button class="btn go" data-do="endAtt:${c.id}">סיום נוכחות</button><button class="btn" data-do="walkIn:${c.id}">הגיע/ה בלי הרשמה</button><button class="btn" data-do="trial:${c.id}">שיעור ניסיון</button>`
+  :`${c.st==="draft"?`<button class="btn go" data-do="publish:${c.id}">פרסום באתר</button>`:`<button class="btn go" data-do="startAtt:${c.id}">פתיחת נוכחות</button>`}<button class="btn" data-do="editClass:${c.id}">עריכה</button>${c.st==="live"?`<button class="btn" data-do="draft:${c.id}">החזרה לטיוטה</button>`:""}<button class="btn bad" data-do="cancel:${c.id}">ביטול השיעור</button>`;
+ return`${back}<div class="tk ${off?"off":""}"><div class="stub"><b>${ltr(dm(c.date))}</b><span>יום ${DAY[dow(c.date)]}</span></div><div class="in"><h2>${esc(c.name)}</h2><div>${ltr(c.a+" - "+c.b)}</div><div>${esc(c.place)}</div><div style="margin-top:6px">${off?"השיעור בוטל"+(c.why?`: ${esc(c.why)}`:""):c.st==="draft"?"טיוטה, לא מופיע באתר":`${ok.length} רשומים מתוך ${c.cap}`}</div></div></div>
+ <div class="acts">${acts}</div>
+ ${off&&ok.length?`<div class="note">הכניסות חזרו לכרטיסיות. האתר לא שולח הודעה בעצמו, לכן כדאי לעדכן את הרשומים.</div>`:""}
+ ${pd.length&&!off?`<h3>מחכים לאישור</h3><table><tbody>${pd.map(row).join("")}</tbody></table>`:""}
+ <div class="rowhead"><h3>${att||done?"נוכחות":"רשומים"}</h3>${!off&&!att&&!done&&okN(c)<c.cap?`<button class="btn s" data-do="addTo:${c.id}">הוספת לקוח/ה</button>`:""}</div>
+ ${ok.length?`<table><tbody>${ok.map(row).join("")}</tbody></table>`:`<p class="muted" style="margin-top:10px">עוד אין רשומים.</p>`}`},
+requests(){
+ const w=pending(),tab=S.reqTab;
+ const body=tab==="wait"?(w.length?`<table><thead><tr><th>מי</th><th>שיעור</th><th class="hide">כרטיסייה</th><th class="hide">מקומות</th><th></th></tr></thead><tbody>${w.map(({c,r})=>{const p=P(r.p);return`<tr><th scope="row"><strong>${esc(p.name)}</strong><div class="muted sm" style="white-space:nowrap">${ltr(p.phone)}</div></th><td>${esc(c.name)}<div class="muted sm">יום ${DAY[dow(c.date)]} ${ltr(dm(c.date))}, ${c.a}</div></td><td class="hide">${cardFor(p,c)}</td><td class="hide">נותרו ${c.cap-okN(c)}</td><td class="act"><button class="btn go s" data-do="approve:${c.id}:${p.id}">אישור</button><button class="btn s" data-do="reject:${c.id}:${p.id}">דחייה</button></td></tr>`}).join("")}</tbody></table>`:empty("אין בקשות שמחכות","בקשה חדשה תופיע כאן ברגע שמישהו נרשם לשיעור."))
+ :decided.length?`<table><thead><tr><th>מי</th><th>שיעור</th><th>החלטה</th></tr></thead><tbody>${decided.map(x=>{const c=C(x.c);return`<tr><th scope="row"><strong>${esc(P(x.p)?.name)}</strong></th><td>${c?`${esc(c.name)}, ${ltr(dm(c.date))}`:"שיעור שנמחק"}</td><td>${x.s==="ok"?'<span class="st">אושר</span>':'<span class="st dash">נדחה</span>'} <span class="muted sm">${ltr(dm(x.d))}</span></td></tr>`}).join("")}</tbody></table>`:empty("עוד אין היסטוריה","החלטות קודמות יופיעו כאן.");
+ return[`<div class="top"><h1>בקשות הרשמה</h1></div><div class="seg"><button aria-pressed="${tab==="wait"}" data-set="reqTab:wait">מחכות (${w.length})</button><button aria-pressed="${tab!=="wait"}" data-set="reqTab:past">טופלו</button></div>${body}`]},
+customers(){
+ const rows=people.filter(p=>(p.name+p.phone+p.mail).toLowerCase().includes(S.q.toLowerCase()));
+ const list=`<div class="top"><h1>לקוחות</h1><div class="tools"><button class="btn go" data-do="newCust">לקוח/ה חדש/ה</button></div></div>`+(people.length?`<input type="search" id="q" aria-label="חיפוש לקוחות" placeholder="חיפוש לפי שם, טלפון או אימייל" value="${esc(S.q)}" style="margin-bottom:12px"><table class="pick"><thead><tr><th>שם</th><th class="hide">טלפון</th><th>כרטיסייה</th></tr></thead><tbody>${rows.map(p=>`<tr data-sel="cust:${p.id}" class="${p.id===S.cust?"on":""}"><th scope="row"><button>${esc(p.name)}</button>${p.on?"":' <span class="st dash">לא פעיל/ה</span>'}</th><td class="hide">${ltr(p.phone)}</td><td>${p.card?(p.card.left<2?`<span class="st hot">${cardTxt(p)}</span>`:cardTxt(p)):'<span class="muted">אין</span>'}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">לא נמצאו לקוחות עם "${esc(S.q)}".</td></tr>`}</tbody></table>`:empty("עוד אין לקוחות","מי שנרשם באתר מופיע כאן לבד. אפשר גם להוסיף מישהו בלי חשבון.",'<button class="btn go" data-do="newCust">הוספה ידנית</button>'));
+ const p=P(S.cust);if(!p)return[list,""];
+ const up=classes.filter(c=>c.date>=TODAY&&c.st==="live").sort(byTime).flatMap(c=>c.rs.filter(r=>r.p===p.id).map(r=>({c,r}))),k=p.card&&K(p.card.t);
+ return[list,`${back}<h2 style="font-size:2rem">${esc(p.name)}</h2><p style="margin-top:6px">${ltr(p.phone)}${p.mail?`, ${ltr(p.mail)}`:""}</p><p class="muted sm">${p.acc?"יש חשבון באתר":"בלי חשבון באתר"}</p>
+ <div class="acts"><button class="btn s" data-do="editCust:${p.id}">עריכה</button><button class="btn s" data-do="merge:${p.id}">מיזוג כפילות</button><button class="btn s" data-do="toggleCust:${p.id}">${p.on?"השבתה":"הפעלה מחדש"}</button><button class="btn bad s" data-do="delCust:${p.id}">מחיקה</button></div>
+ ${p.card?`<div class="tk"><div class="stub"><b>${p.card.left}</b><span>כניסות נותרו</span></div><div class="in"><h2>${esc(k?.name||"כרטיסייה")}</h2><div>בתוקף עד ${ltr(dm(p.card.to)+"."+p.card.to.slice(0,4))}</div>${spots(p.card.left,p.card.total)}</div></div><div class="acts" style="margin-bottom:0"><button class="btn" data-do="adj:${p.id}:1" aria-label="הוספת כניסה">+ כניסה</button><button class="btn" data-do="adj:${p.id}:-1" ${p.card.left?"":"disabled"} aria-label="הורדת כניסה">− כניסה</button><button class="btn" data-do="grant:${p.id}">החלפת כרטיסייה</button><button class="btn bad" data-do="revoke:${p.id}">ביטול כרטיסייה</button></div>`:`<div class="note">אין כרטיסייה פעילה.</div><button class="btn go" data-do="grant:${p.id}">הוספת כרטיסייה</button>`}
+ <h3>הצהרת בריאות</h3><p class="${p.sign?"":"muted"}">${signTxt(p)}</p>
+ <h3>שיעורים קרובים</h3>${up.length?`<table><tbody>${up.map(({c,r})=>`<tr><td class="num">${ltr(dm(c.date))}</td><td>${c.a}</td><th scope="row">${esc(c.name)}</th><td>${r.s==="ok"?"רשום/ה":'<span class="st hot">מחכה לאישור</span>'}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">אין הרשמות קרובות.</p>'}
+ <h3>תנועות בכרטיסייה</h3>${p.log.length?`<table><tbody>${p.log.map(l=>`<tr><td>${ltr(dm(l.d))}</td><th scope="row">${esc(l.t)}</th><td class="num" style="text-align:end">${ltr((l.n>0?"+":"−")+Math.abs(l.n))}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">עוד אין תנועות.</p>'}`]},
+templates(){
+ const list=`<div class="top"><h1>תבניות ומערכת קבועה</h1><div class="tools"><button class="btn go" data-do="newTpl">תבנית חדשה</button></div></div>`+(tpls.length?`<table class="pick"><thead><tr><th>תבנית</th><th class="hide">מקומות</th><th>חוזר</th></tr></thead><tbody>${tpls.map(t=>{const rs=rules.filter(r=>r.tpl===t.id);return`<tr data-sel="tpl:${t.id}" class="${t.id===S.tpl?"on":""}"><th scope="row"><button>${esc(t.name)}</button>${t.on?"":' <span class="st dash">לא פעילה</span>'}<div class="muted sm">${esc(t.place)}</div></th><td class="hide">${t.cap}</td><td>${rs.length?rs.map(r=>`<div>${r.days.map(d=>"יום "+DL[d]).join(", ")} ${r.time}${r.on?"":' <span class="muted">(מושהה)</span>'}</div>`).join(""):'<span class="muted">לא חוזר</span>'}</td></tr>`}).join("")}</tbody></table>`:empty("עוד אין תבניות","תבנית שומרת את השם, המקום, המשך ומספר המקומות, כדי שלא תמלאי אותם בכל שיעור.",'<button class="btn go" data-do="newTpl">יצירת תבנית</button>'));
+ const t=T(S.tpl);if(!t)return[list,""];const rs=rules.filter(r=>r.tpl===t.id);
+ return[list,`${back}<h2 style="font-size:1.8rem">${esc(t.name)}</h2><p class="muted" style="margin-top:6px">${esc(t.desc)}</p>
+ <table style="margin-top:14px"><tbody><tr><td class="muted">מקום</td><td>${esc(t.place)}</td></tr><tr><td class="muted">משך</td><td>${t.min} דקות</td></tr><tr><td class="muted">מקומות</td><td>${t.cap}</td></tr><tr><td class="muted">הרשמה</td><td>${POLICY[t.policy]}</td></tr></tbody></table>
+ <div class="acts"><button class="btn" data-do="editTpl:${t.id}">עריכת התבנית</button><button class="btn" data-do="newClass:${t.id}">שיעור חד-פעמי</button><button class="btn" data-do="toggleTpl:${t.id}">${t.on?"השבתה":"הפעלה"}</button></div>
+ <div class="rowhead"><h3>מועדים קבועים</h3><button class="btn go s" data-do="newRule:${t.id}">מועד קבוע חדש</button></div>
+ ${rs.length?rs.map(r=>`<div style="border-bottom:1px solid var(--line);padding:16px 0"><div class="rowhead" style="margin:0"><strong>כל ${r.days.map(d=>"יום "+DAY[d]).join(" ו")}, ${ltr(r.time+" - "+hm(r.time,r.min))}</strong>${r.on?"":'<span class="st dash">מושהה</span>'}</div><p class="muted sm">${r.to?`עד ${ltr(dm(r.to)+"."+r.to.slice(0,4))}`:"בלי תאריך סיום"}. לחיצה על תאריך מדלגת עליו.</p>
+ <div class="tools" style="margin:10px 0">${occ(r).map(d=>`<button class="btn s" data-do="skip:${r.id}:${d}" aria-pressed="${r.skip.includes(d)}" style="${r.skip.includes(d)?"text-decoration:line-through;border-style:dashed;color:var(--muted)":""}">${ltr(dm(d))}</button>`).join("")}</div>
+ <div class="tools"><button class="btn s" data-do="gen:${r.id}">יצירת שיעורים</button><button class="btn s" data-do="toggleRule:${r.id}">${r.on?"השהיה":"הפעלה"}</button><button class="btn bad s" data-do="delRule:${r.id}">מחיקה</button></div></div>`).join(""):'<p class="muted" style="margin-top:10px">התבנית משמשת לשיעורים חד-פעמיים. מועד קבוע פותח את השיעורים בעצמו.</p>'}`]},
+cards(){
+ const list=`<div class="top"><h1>כרטיסיות</h1><div class="tools"><button class="btn go" data-do="newType">סוג חדש</button></div></div>`+(types.length?`<div class="sheet pick"><table><thead><tr><th style="padding-inline-start:18px">סוג</th><th>כניסות</th><th>תוקף</th><th class="hide">שיעורים</th></tr></thead><tbody>${types.map(k=>`<tr data-sel="type:${k.id}" class="${k.id===S.type?"on":""}"><th scope="row" style="padding-inline-start:18px"><button class="d" style="font-size:1.15rem">${esc(k.name)}</button></th><td class="num">${k.stock??"ללא הגבלה"}</td><td>${k.days?k.days+" ימים":"ללא הגבלה"}</td><td class="hide">${k.tpl?esc(T(k.tpl)?.name):"כל השיעורים"}</td></tr>`).join("")}</tbody></table></div>`:empty("עוד אין כרטיסיות","סוג כרטיסייה קובע כמה כניסות מקבלים, לכמה זמן ולאילו שיעורים.",'<button class="btn go" data-do="newType">יצירת סוג ראשון</button>'));
+ const k=K(S.type);if(!k)return[list,""];const own=people.filter(p=>p.card?.t===k.id);
+ return[list,`${back}<h3>עריכת ${esc(k.name)}</h3><form data-form="type:${k.id}">${typeF(k)}<div class="acts"><button class="btn go">שמירה</button><button type="button" class="btn bad" data-do="delType:${k.id}">השבתת הסוג</button></div></form><p class="muted sm">שינוי חל על כרטיסיות חדשות. מי שכבר מחזיק כרטיסייה נשאר עם מה שקיבל.</p><h3>מי מחזיק עכשיו</h3>${own.length?`<table><tbody>${own.map(p=>`<tr><th scope="row"><button class="link" data-goto="${p.id}">${esc(p.name)}</button></th><td>${cardTxt(p)}</td><td class="muted">עד ${ltr(dm(p.card.to))}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">אף אחד עדיין.</p>'}`]},
+docs(){
+ const list=`<div class="top"><h1>מסמכים</h1></div><table class="pick"><thead><tr><th>מסמך</th><th>באתר</th><th>טיוטה</th></tr></thead><tbody>${Object.entries(docs).map(([id,d])=>`<tr data-sel="doc:${id}" class="${id===S.doc?"on":""}"><th scope="row"><button>${d.name}</button></th><td>${d.v[0]?`גרסה ${d.v[0].n}`:'<span class="st err">לא פורסם</span>'}</td><td>${d.dirty?'<span class="st hot">יש שינויים</span>':'<span class="muted">אין</span>'}</td></tr>`).join("")}</tbody></table>`;
+ const d=docs[S.doc],he=S.lang==="he";
+ return[list,`${back}<h2 style="font-size:1.8rem;margin-bottom:12px">${d.name}</h2><div class="seg">${[["he","עברית"],["en","English"],["ru","Русский"]].map(([k,l])=>`<button aria-pressed="${S.lang===k}" data-set="lang:${k}">${l}</button>`).join("")}</div>
+ <form data-form="doc"><div class="f"><label class="w">כותרת<input name="name" value="${he?d.name:""}" ${he?"":'dir="ltr"'}></label><label class="w">תוכן<textarea name="body" rows="11" ${he?"":'dir="ltr"'}>${he?esc(d.body):""}</textarea></label></div><div class="acts"><button class="btn">שמירת טיוטה</button><button type="button" class="btn go" data-do="pubDoc">פרסום גרסה חדשה</button></div></form>
+ <h3>גרסאות שפורסמו</h3>${he&&d.v.length?`<table><tbody>${d.v.map((v,i)=>`<tr><th scope="row">גרסה ${v.n}</th><td>${ltr(dm(v.d)+"."+v.d.slice(0,4))}</td><td>${i?"":'<span class="st">באתר עכשיו</span>'}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">עוד לא פורסמה גרסה בשפה הזאת.</p>'}${S.doc==="health"&&people.length?`<h3>מי חתם</h3><p>${people.filter(p=>p.sign).length} מתוך ${people.length} לקוחות</p><table style="margin-top:8px"><tbody>${[...people].sort((a,b)=>!!a.sign-!!b.sign).map(p=>`<tr><th scope="row"><button class="link" data-goto="${p.id}">${esc(p.name)}</button></th><td class="${p.sign?"":"muted"}">${signTxt(p)}</td></tr>`).join("")}</tbody></table>`:""}`]},
+settings(){return[`<div style="max-width:720px"><div class="top"><h1>הגדרות</h1></div>
+ <h2 style="font-size:1.35rem;margin:10px 0 8px">ביטול הרשמה</h2><form data-form="cutoff" class="tools"><label for="cut">אפשר לבטל עד</label><input id="cut" name="h" type="number" min="0" max="8760" value="${cutoff}" style="width:96px"><span>שעות לפני השיעור</span><button class="btn go">שמירה</button></form><p class="muted sm" style="margin-top:8px">אחרי המועד הזה רק את יכולה להסיר מישהו מהשיעור.</p>
+ <h2 style="font-size:1.35rem;margin:38px 0 8px">מי מנהל את האתר</h2><table><thead><tr><th>שם</th><th>תפקיד</th></tr></thead><tbody><tr><th scope="row"><strong>עדן דפנה גורן</strong></th><td>מנהלת</td></tr></tbody></table></div>`]},
+changes(){return[`<div style="max-width:860px"><div class="top"><h1>שינויים באתר</h1><button class="btn go" data-do="newChange">בקשה חדשה</button></div>${changes.length?`<table><thead><tr><th>בקשה</th><th class="hide">סוג</th><th>נשלחה</th><th>מצב</th></tr></thead><tbody>${changes.map(x=>`<tr><th scope="row"><strong>${esc(x.t)}</strong></th><td class="hide">${x.k}</td><td>${ltr(dm(x.d))}</td><td><span class="st ${x.s==="בוצע"?"":"hot"}">${x.s}</span></td></tr>`).join("")}</tbody></table>`:empty("עוד אין בקשות","רוצה לשנות משהו באתר? כותבים כאן, ואפשר לצרף תמונה.")}</div>`]}
+};
+
+/* ---------- forms ---------- */
+const opt=(v,l,s)=>`<option value="${v}" ${v===s?"selected":""}>${esc(l)}</option>`;
+const typeF=(k={})=>`<div class="f"><label class="w">שם<input name="name" required value="${esc(k.name||"")}" placeholder="כרטיסייה 8 כניסות"></label><label>כניסות<input name="stock" type="number" min="1" value="${k.stock??""}" placeholder="ללא הגבלה"></label><label>תוקף בימים<input name="days" type="number" min="1" value="${k.days??""}" placeholder="ללא הגבלה"></label><label class="w">לאילו שיעורים<select name="tpl">${opt("","כל השיעורים",k.tpl)}${tpls.map(t=>opt(t.id,"רק "+t.name,k.tpl)).join("")}</select></label><label class="w ck"><input type="checkbox" name="renew" ${k.renew?"checked":""}>הכניסות מתמלאות מחדש ב-1 בכל חודש</label></div>`;
+const polF=v=>`<label class="w">אישור הרשמות<select name="policy">${Object.entries(POLICY).map(([a,b])=>opt(a,b,v)).join("")}</select></label>`;
+const tplF=(t={})=>`<div class="f"><label class="w">שם<input name="name" required value="${esc(t.name||"")}"></label><label class="w">תיאור<textarea name="desc" rows="2">${esc(t.desc||"")}</textarea></label><label class="w">מקום<input name="place" required value="${esc(t.place||"")}"></label><label>משך בדקות<input name="min" type="number" min="1" required value="${t.min||60}"></label><label>מקומות<input name="cap" type="number" min="1" required value="${t.cap||14}"></label>${polF(t.policy)}${t.id?'<label class="w ck"><input type="checkbox" name="apply" checked>לעדכן שם, תיאור ומקום גם בשיעורים קרובים מהמועדים הקבועים</label>':""}</div>`;
+const custF=(p={})=>`<div class="f"><label class="w">שם<input name="name" required value="${esc(p.name||"")}"></label><label>טלפון<input name="phone" dir="ltr" value="${esc(p.phone||"")}"></label><label>אימייל<input name="mail" type="email" dir="ltr" value="${esc(p.mail||"")}"></label></div>`;
+const clsF=(c={},tid="")=>`<div class="f">${c.id?"":`<label class="w">תבנית<select name="tpl" data-tplpick>${opt("","בלי תבנית",tid)}${tpls.filter(t=>t.on).map(t=>opt(t.id,t.name,tid)).join("")}</select></label>`}<label class="w">שם<input name="name" required value="${esc(c.name||T(tid)?.name||"")}"></label><label>תאריך<input name="date" type="date" min="${TODAY}" required value="${c.date||""}"></label><label>מקומות<input name="cap" type="number" min="1" required value="${c.cap||T(tid)?.cap||14}"></label><label>התחלה<input name="a" type="time" required value="${c.a||"18:30"}"></label><label>סיום<input name="b" type="time" required value="${c.b||hm("18:30",T(tid)?.min||60)}"></label><label class="w">מקום<input name="place" required value="${esc(c.place||T(tid)?.place||"")}"></label>${polF(c.policy||T(tid)?.policy)}</div>`;
+const pickP=(c)=>`<label>לקוח/ה<select name="p" required style="margin-top:5px"><option value="">בחירה</option>${people.filter(p=>p.on&&!c?.rs?.some(r=>r.p===p.id)).map(p=>opt(p.id,`${p.name}, ${c?cardFor(p,c):cardTxt(p)}`)).join("")}</select></label>`;
+const D=$("#dlg");let submit=null;
+function dlg(h,p,body,ok,fn,bad){submit=fn;D.innerHTML=`<form method="dialog" data-dlg><h2>${h}</h2>${p?`<p class="muted">${p}</p>`:""}${body}<div class="foot"><button type="button" class="btn" data-close>חזרה</button><button class="btn ${bad?"bad":"go"}">${ok}</button></div></form>`;D.setAttribute("aria-label",h.replace(/<[^>]+>/g,""));D.showModal()}
+function toast(t){$(".toast")?.remove();const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+const uid=()=>"n"+Math.random().toString(36).slice(2,8);
+function entry(p,n,t,c){if(p?.card&&(!c||covers(p,c))){p.card.left+=n;p.log.unshift({d:TODAY,t,n})}}
+const say=(t)=>{render();toast(t)};
+
+/* ---------- actions ---------- */
+const A={
+newClass(t=""){dlg("שיעור חדש","השיעור נשמר כטיוטה. באתר הוא מופיע רק אחרי פרסום.",clsF({},t),"שמירת טיוטה",f=>{const c={id:uid(),tpl:f.tpl,name:f.name,date:f.date,a:f.a,b:f.b,cap:+f.cap,place:f.place,policy:f.policy,rs:[],st:"draft"};classes.push(c);Object.assign(S,{scr:"classes",cls:c.id,past:false,open:true});say("הטיוטה נשמרה")})},
+editClass(id){const c=C(id);dlg("עריכת שיעור",okN(c)?"הרשומים לא מקבלים הודעה על השינוי.":"",clsF(c),"שמירה",f=>{Object.assign(c,{name:f.name,date:f.date,a:f.a,b:f.b,cap:+f.cap,place:f.place,policy:f.policy});say("השיעור עודכן")})},
+publish(id){C(id).st="live";say("השיעור מופיע באתר")},
+draft(id){C(id).st="draft";say("השיעור ירד מהאתר")},
+cancel(id){const c=C(id),n=okN(c);dlg("ביטול השיעור",`${esc(c.name)}, יום ${DAY[dow(c.date)]} ${ltr(dm(c.date))} בשעה ${c.a}.`,`<div class="note">${n?`${n} רשומים. מי ששילמו בכניסה מקבלים אותה חזרה לכרטיסייה. האתר לא שולח הודעה בעצמו: בשלב הבא יהיה ליד כל שם כפתור וואטסאפ.`:"אין רשומים לשיעור הזה."}</div><div class="f"><label class="w">סיבה (לא חובה)<input name="why"></label><label class="w ck"><input type="checkbox" name="show" checked>להציג את הסיבה באתר</label></div>`,"ביטול השיעור",f=>{c.st="off";c.why=f.why;c.rs.filter(r=>r.s==="ok").forEach(r=>entry(P(r.p),1,`ביטול ${c.name}, ${dm(c.date)}`,c));c.rs=c.rs.filter(r=>r.s==="ok");S.gone=true;say("השיעור בוטל והכניסות חזרו")},true)},
+delClass(id){const c=C(id);dlg("מחיקת השיעור","השיעור, ההרשמות והנוכחות יימחקו לצמיתות."+(c.rule?" התאריך שייך למועד קבוע, ואפשר לדלג עליו כדי שלא ייווצר שוב.":""),c.rule?'<label class="ck"><input type="checkbox" name="skip" checked>לדלג על התאריך במועד הקבוע</label>':"","מחיקה לצמיתות",f=>{if(f.skip){const r=rules.find(r=>r.id===c.rule);if(r&&!r.skip.includes(c.date))r.skip.push(c.date)}classes=classes.filter(x=>x!==c);S.cls=classes.filter(x=>x.date>=TODAY).sort(byTime)[0]?.id;S.open=false;say("השיעור נמחק")},true)},
+approve(c,p){const k=C(c),r=k.rs.find(r=>r.p===p);if(okN(k)>=k.cap)return toast("השיעור מלא. אפשר להגדיל את מספר המקומות בעריכה.");r.s="ok";entry(P(p),-1,`הרשמה ל${k.name}, ${dm(k.date)}`,k);decided.unshift({p,c,s:"ok",d:TODAY});say("ההרשמה אושרה")},
+reject(c,p){const k=C(c);k.rs=k.rs.filter(r=>r.p!==p);decided.unshift({p,c,s:"no",d:TODAY});say("הבקשה נדחתה")},
+unreg(c,p){const k=C(c),x=P(p);dlg("הסרה מהשיעור",`${esc(x.name)} ${covers(x,k)?"יוסר/תוסר מהשיעור, והכניסה תחזור לכרטיסייה.":"יוסר/תוסר מהשיעור."}`,"","הסרה",()=>{k.rs=k.rs.filter(r=>r.p!==p);entry(x,1,`הסרה מ${k.name}, ${dm(k.date)}`,k);say("ההרשמה הוסרה")},true)},
+addTo(c){const k=C(c);dlg("הוספה לשיעור","ההרשמה מאושרת מיד. אם הכרטיסייה כוללת את השיעור, יורדת ממנה כניסה.",pickP(k),"הוספה",f=>{k.rs.push({p:f.p,s:"ok"});entry(P(f.p),-1,`הרשמה ל${k.name}, ${dm(k.date)}`,k);say("נוספה הרשמה")})},
+startAtt(c){C(c).att="open";say("אפשר לסמן מי הגיע")},
+endAtt(c){const k=C(c),n=k.rs.filter(r=>r.s==="ok"&&r.in).length;dlg("סיום נוכחות",`${n} נכחו מתוך ${okN(k)}.`,"","סיום",()=>{k.att="done";say("הנוכחות נשמרה")})},
+walkIn(c){const k=C(c);dlg("הגיע/ה בלי הרשמה","",pickP(k),"הוספה",f=>{k.rs.push({p:f.p,s:"ok",in:true});say("נוסף לנוכחות")})},
+trial(c){const k=C(c);dlg("שיעור ניסיון","בלי חשבון ובלי כרטיסייה.",'<div class="f"><label>שם<input name="name" required></label><label>טלפון או אימייל<input name="k"></label></div>',"הוספה",f=>{k.rs.push({trial:f.name,s:"ok",in:true});say("נוסף לנוכחות")})},
+newCust(){dlg("לקוח/ה חדש/ה","אפשר להוסיף גם מי שאין לו חשבון באתר.",custF(),"הוספה",f=>{const p={id:uid(),...f,acc:false,on:true,card:null,log:[]};people.unshift(p);Object.assign(S,{cust:p.id,q:"",open:true});say("הלקוח/ה נוסף/ה")})},
+editCust(id){const p=P(id);dlg("עריכת פרטים","",custF(p),"שמירה",f=>{Object.assign(p,f);say("הפרטים נשמרו")})},
+toggleCust(id){const p=P(id);p.on=!p.on;say(p.on?"הופעל מחדש":"הושבת")},
+delCust(id){const p=P(id);dlg("מחיקת לקוח/ה",`${esc(p.name)} יימחק/תימחק לצמיתות. ההרשמות הקרובות יבוטלו והגישה לאתר תיסגר.`,"","מחיקה לצמיתות",()=>{people=people.filter(x=>x!==p);classes.forEach(c=>c.rs=c.rs.filter(r=>r.p!==id));decided=decided.filter(x=>x.p!==id);S.cust=people[0]?.id;S.open=false;say("הלקוח/ה נמחק/ה")},true)},
+merge(id){const p=P(id);dlg("מיזוג כפילות",`כשמישהי נוספה ידנית ואחר כך פתחה חשבון. ההרשמות והכרטיסייה עוברות ל${esc(p.name)}, והרשומה השנייה נמחקת.`,`<label>הרשומה הכפולה<select name="p" required style="margin-top:5px"><option value="">בחירה</option>${people.filter(x=>x!==p&&!x.acc).map(x=>opt(x.id,x.name)).join("")}</select></label>`,"מיזוג",f=>{const o=P(f.p);classes.forEach(c=>{c.rs=c.rs.filter(r=>!(r.p===o.id&&c.rs.some(q=>q.p===id)));c.rs.forEach(r=>{if(r.p===o.id)r.p=id})});decided.forEach(x=>{if(x.p===o.id)x.p=id});p.card??=o.card;people=people.filter(x=>x!==o);say("הרשומות מוזגו")})},
+grant(id){const p=P(id);if(!types.length)return toast("קודם יוצרים סוג כרטיסייה.");dlg(p.card?"החלפת כרטיסייה":"הוספת כרטיסייה",p.card?`הכרטיסייה הנוכחית (${cardTxt(p)}) מוחלפת בחדשה.`:"אחרי שהתשלום הגיע אלייך.",`<div class="f"><label class="w">סוג<select name="t">${types.map(k=>opt(k.id,k.name,"k8")).join("")}</select></label></div>`,"הוספה",f=>{const k=K(f.t);p.card={t:k.id,left:k.stock??99,total:k.stock??99,to:iso(TODAY,k.days||365)};p.log.unshift({d:TODAY,t:k.name,n:p.card.total});say("הכרטיסייה פעילה")})},
+adj(id,n){entry(P(id),+n,"תיקון ידני");const c=P(id).card;c.total=Math.max(c.total,c.left);say("מספר הכניסות עודכן")},
+revoke(id){const p=P(id);dlg("ביטול כרטיסייה",`${cardTxt(p)}. הכניסות שנותרו לא יהיו זמינות יותר.`,"","ביטול הכרטיסייה",()=>{p.log.unshift({d:TODAY,t:"ביטול כרטיסייה",n:-p.card.left});p.card=null;say("הכרטיסייה בוטלה")},true)},
+newTpl(){dlg("תבנית חדשה","",tplF(),"יצירה",f=>{const t={id:uid(),name:f.name,desc:f.desc,place:f.place,min:+f.min,cap:+f.cap,policy:f.policy,on:true};tpls.push(t);Object.assign(S,{scr:"templates",tpl:t.id,open:true});say("התבנית נוצרה")})},
+editTpl(id){const t=T(id);dlg("עריכת תבנית","",tplF(t),"שמירה",f=>{const old={...t};Object.assign(t,{name:f.name,desc:f.desc,place:f.place,min:+f.min,cap:+f.cap,policy:f.policy});if(f.apply)classes.filter(c=>c.tpl===id&&c.rule&&c.date>TODAY&&c.st!=="off").forEach(c=>{if(c.name===old.name)c.name=t.name;if(c.place===old.place)c.place=t.place});say("התבנית נשמרה")})},
+toggleTpl(id){const t=T(id);t.on=!t.on;say(t.on?"התבנית פעילה":"התבנית הושבתה")},
+newRule(id){const t=T(id);dlg("מועד קבוע חדש",`השיעורים נפתחים לפי "${esc(t.name)}".`,`<div class="f"><div class="w" role="group" aria-label="ימים"><span class="sm" style="font-weight:600">ימים</span><div class="days">${DL.map((d,i)=>`<label><input type="checkbox" name="d${i}" aria-label="יום ${DAY[i]}"><span>${d}</span></label>`).join("")}</div></div><label>שעת התחלה<input type="time" name="time" required value="18:30"></label><label>משך בדקות<input type="number" name="min" min="1" max="1440" required value="${t.min}"></label><label>מתאריך<input type="date" name="from" required value="${TODAY}"></label><label>עד תאריך (לא חובה)<input type="date" name="to"></label><label class="w">כמה שיעורים ליצור עכשיו<input type="number" name="n" min="1" max="52" value="4"></label></div>`,"יצירה",f=>{const days=[0,1,2,3,4,5,6].filter(i=>f["d"+i]);if(!days.length){toast("צריך לבחור לפחות יום אחד.");return false}const r={id:uid(),tpl:id,days,time:f.time,min:+f.min,from:f.from,to:f.to,on:true,skip:[]};rules.push(r);say(made(r,+f.n||4))})},
+gen(id){dlg("יצירת שיעורים","ממשיכים מהתאריך הפנוי הבא. תאריכים שדילגת עליהם לא ייווצרו.",'<label>כמה שיעורים<input type="number" name="n" min="1" max="52" value="4" required style="margin-top:5px"></label>',"יצירה",f=>say(made(rules.find(r=>r.id===id),+f.n)))},
+toggleRule(id){const r=rules.find(r=>r.id===id);r.on=!r.on;say(r.on?"המועד פעיל":"המועד מושהה. שיעורים שכבר נוצרו נשארים.")},
+delRule(id){const n=classes.filter(c=>c.rule===id).length;dlg("מחיקת מועד קבוע",`יימחקו גם ${n} שיעורים שנוצרו ממנו, כולל ההרשמות אליהם. כדי לעצור רק שיעורים חדשים, עדיף להשהות.`,"","מחיקה לצמיתות",()=>{classes.filter(c=>c.rule===id&&c.date>=TODAY&&c.st==="live").forEach(c=>c.rs.filter(r=>r.s==="ok").forEach(r=>entry(P(r.p),1,`מחיקת ${c.name}, ${dm(c.date)}`,c)));classes=classes.filter(c=>c.rule!==id);rules=rules.filter(r=>r.id!==id);if(!C(S.cls))S.cls=classes[0]?.id;say("המועד הקבוע נמחק")},true)},
+skip(id,d){const r=rules.find(r=>r.id===id),i=r.skip.indexOf(d);if(i>=0){r.skip.splice(i,1);return say("התאריך חזר למערכת")}if(classes.some(c=>c.rule===id&&c.date===d&&c.st!=="off"))return toast("כבר יש שיעור בתאריך הזה. מבטלים אותו במסך השיעורים.");r.skip.push(d);say("התאריך ידולג")},
+newType(){dlg("סוג כרטיסייה חדש","",typeF(),"יצירה",f=>{const k={id:uid(),...typeV(f)};types.push(k);Object.assign(S,{type:k.id,open:true});say("סוג הכרטיסייה נוצר")})},
+delType(id){dlg("השבתת סוג כרטיסייה","אי אפשר יהיה להוסיף אותו ללקוחות חדשים. מי שכבר מחזיק כרטיסייה ממשיך להשתמש בה.","","השבתה",()=>{types=types.filter(k=>k.id!==id);S.type=types[0]?.id;S.open=false;say("הסוג הושבת")},true)},
+pubDoc(){const d=docs[S.doc],f=new FormData($("[data-form=doc]"));if(S.lang!=="he")return toast("בסקיצה אפשר לפרסם רק בעברית.");if(!f.get("body").trim())return toast("המסמך ריק.");dlg("פרסום גרסה חדשה","הגרסה מחליפה את זו שבאתר. מה שאישרו בעבר נשמר כפי שהיה.","","פרסום",()=>{d.body=f.get("body");d.name=f.get("name")||d.name;d.v.unshift({n:(d.v[0]?.n||0)+1,d:TODAY});d.dirty=false;say("הגרסה פורסמה")})},
+newChange(){dlg("בקשה לשינוי באתר","",'<div class="f"><label class="w">סוג<select name="k"><option>משהו חדש</option><option>משהו לא עובד</option></select></label><label class="w">מה תרצי לשנות?<textarea name="t" rows="4" required></textarea></label><label class="w">קבצים (לא חובה)<input type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf"></label></div>',"שליחה",f=>{changes.unshift({t:f.t,k:f.k,s:"התקבל",d:TODAY});say("הבקשה נשלחה")})}
+};
+const typeV=f=>({name:f.name,stock:f.stock?+f.stock:null,days:f.days?+f.days:null,tpl:f.tpl,renew:!!f.renew});
+function made(r,n){let k=0;const t=T(r.tpl);for(const d of occ(r,120)){if(k>=n)break;if(r.skip.includes(d)||classes.some(c=>c.rule===r.id&&c.date===d))continue;classes.push({id:uid(),tpl:r.tpl,rule:r.id,name:t.name,place:t.place,policy:t.policy,date:d,a:r.time,b:hm(r.time,r.min),cap:t.cap,rs:[],st:"live"});k++}return k===1?"נוצר שיעור אחד":k?`נוצרו ${k} שיעורים`:"אין תאריכים פנויים במועד הזה"}
+
+/* ---------- shell ---------- */
+const NAV=[["classes","שיעורים"],["requests","בקשות הרשמה"],["customers","לקוחות"],["templates","תבניות ומערכת"],["cards","כרטיסיות"],0,["docs","מסמכים"],["settings","הגדרות"],["changes","שינויים באתר"]];
+function render(){
+ const y=[...document.querySelectorAll(".pane")].map(p=>p.scrollTop),n=pending().length,[l,d]=V[S.scr]();
+ $("#app").innerHTML=`<nav aria-label="ניהול"><div class="brand d">ניהול</div>${NAV.map(x=>x?`<button data-scr="${x[0]}" ${S.scr===x[0]?'aria-current="page"':""}>${x[1]}${x[0]==="requests"&&n?`<span class="n">${n}</span>`:""}</button>`:"<hr>").join("")}<div class="end"><button data-theme>${document.documentElement.classList.contains("dark")?"מצב בהיר":"מצב כהה"}</button><a href="index.html#home" target="_top" data-site>לאתר</a></div></nav><main class="${d?"":"one"} ${S.open&&d?"open":""}"><section class="pane list">${l}</section>${d?`<section class="pane detail" aria-label="פרטים">${d}</section>`:""}</main>`;
+ document.querySelectorAll(".pane").forEach((p,i)=>p.scrollTop=y[i]||0);
+ const nav=$("nav"),cur=$("nav [aria-current]");if(nav.scrollWidth>nav.clientWidth){const a=nav.getBoundingClientRect(),b=cur.getBoundingClientRect();nav.scrollLeft+=b.left+b.width/2-a.left-a.width/2}
+ history.replaceState(null,"","#"+S.scr);
+}
+addEventListener("click",e=>{
+ const t=e.target.closest("[data-do],[data-scr],[data-set],[data-sel],[data-goto],[data-close],[data-back],[data-theme],[data-site]");if(!t)return;const d=t.dataset;
+ if(d.do){const[a,...x]=d.do.split(":");return A[a](...x)}
+ if(d.scr){Object.assign(S,{scr:d.scr,open:false});render();return document.querySelectorAll(".pane").forEach(p=>p.scrollTop=0)}
+ if(d.set){const[k,v]=d.set.split(":");S[k]=k==="past"?!!v:v;if(k==="past")S.cls=classes.filter(c=>S.past?c.date<TODAY:c.date>=TODAY).sort(byTime)[0]?.id;return render()}
+ if(d.sel){const[k,v]=d.sel.split(":");S[k]=v;S.open=true;render();const p=$(".detail");if(p)p.scrollTop=0;return}
+ if(d.goto){Object.assign(S,{scr:"customers",cust:d.goto,q:"",open:true});return render()}
+ if(d.close!==undefined)return D.close();
+ if(d.back!==undefined){S.open=false;return render()}
+ if(d.theme!==undefined){document.documentElement.classList.toggle("dark");return render()}
+ if(d.site!==undefined&&parent!==window){e.preventDefault();parent.postMessage({go:"home"},"*")}
+});
+addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ if(e.target.dataset.dlg!==undefined){if(submit(f)!==false)D.close();return}
+ const[k,id]=e.target.dataset.form.split(":");
+ if(k==="type"){Object.assign(K(id),typeV(f));say("סוג הכרטיסייה נשמר")}
+ if(k==="cutoff"){cutoff=+f.h;say("מועד הביטול נשמר")}
+ if(k==="doc"){if(S.lang==="he"){docs[S.doc].body=f.body;docs[S.doc].dirty=true}say("הטיוטה נשמרה")}
+});
+addEventListener("change",e=>{const d=e.target.dataset;
+ if(d.in){const[c,i]=d.in.split(":");C(c).rs[i].in=e.target.checked}
+ if(d.gone!==undefined){S.gone=e.target.checked;render()}
+ if(d.tplpick!==undefined){const t=T(e.target.value),f=e.target.form;if(t){f.elements.name.value=t.name;f.elements.place.value=t.place;f.elements.cap.value=t.cap;f.elements.policy.value=t.policy;f.elements.b.value=hm(f.elements.a.value,t.min)}}
+});
+addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;render();const q=$("#q");q.focus();q.setSelectionRange(S.q.length,S.q.length)}});
+const h=location.hash.slice(1);if(V[h]&&h!=="oneClass")S.scr=h;
+render();
+</script>
+</body>
+</html>
