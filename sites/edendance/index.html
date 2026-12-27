@@ -49,14 +49,16 @@ label.c input{width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
 .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;margin:18px 0}
 .or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
 /* ticket */
-.ticket{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;position:relative}
-.stub{width:92px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-inline-end:1px dashed color-mix(in oklab,var(--fg) 28%,transparent);position:relative;padding:14px 6px}
-.stub:before,.stub:after{content:"";position:absolute;inset-inline-end:-8px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
-.stub:before{top:-8px}.stub:after{bottom:-8px}
-.stub b{font:700 1.7rem/1 Oswald,sans-serif}.stub span{color:var(--ink);font-size:.8rem;font-weight:700}
+.ticket{--tk:color-mix(in oklab,var(--fg) 7%,var(--bg));--on:var(--fg);--soft:var(--muted);--cut:calc(100% - 100px);display:grid;grid-template-columns:100px minmax(0,1fr);background:var(--tk);color:var(--on);border-radius:6px;margin-bottom:14px;mask:radial-gradient(circle 10px at var(--cut) 0,#0000 97%,#000),radial-gradient(circle 10px at var(--cut) 100%,#0000 97%,#000);mask-composite:intersect}
+.ticket.solid{--tk:oklch(.76 .06 48);--on:oklch(.16 0 0);--soft:var(--on)}.dark .ticket.solid{--tk:oklch(.72 .17 305)}
+.stub{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-inline-end:2px dashed color-mix(in oklab,var(--on) 36%,transparent);padding:16px 6px;font-weight:700}
+.stub b{font:700 2.15rem/1.05 Oswald,sans-serif}.stub span{font-size:.9rem}
+.ticket .muted{color:var(--soft)}.ticket .act{background:var(--on);color:var(--tk);border:0}.ticket .act.quiet{background:none;color:var(--on);border:1.5px solid color-mix(in oklab,var(--on) 45%,transparent)}
+.ticket .link{color:var(--on);min-height:44px}.ticket.solid .stamp{color:var(--on)}
+.ticket .spots{grid-template-columns:repeat(6,17px)}.ticket .spots .used{background:var(--on);border-color:var(--on)}
 .body{padding:14px 16px;flex:1;min-width:0}
-.body h3{font-size:1.05rem;line-height:1.3}
-.body .t{text-align:right;font-family:Oswald,sans-serif;font-size:.85rem;letter-spacing:.04em;direction:ltr;unicode-bidi:isolate}
+.body h3{font:700 1.3rem/1.2 Oswald,Assistant,sans-serif}
+.body .t{text-align:right;font-weight:700;margin-top:3px;direction:ltr;unicode-bidi:isolate}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .stamp{display:inline-block;border:2px solid currentColor;border-radius:4px;padding:0 8px;font-weight:700;font-size:.8rem;transform:rotate(-5deg)}
 .stamp.ok{color:var(--ok)}.stamp.wait{color:var(--ink);border-style:dashed}.stamp.no{color:var(--err)}
@@ -145,22 +147,23 @@ const signedIn=()=>!(cur==="auth"||cur==="forgot"||cur==="reset"||(cur==="profil
 const head=(k,h,p="")=>`<div class="head"><small>${k}</small><h1>${h}</h1>${p?`<p>${p}</p>`:""}<hr></div>`;
 const field=(l,type="text",v="",x="")=>`<label class="f">${l}<input type="${type}" value="${v}" ${x}></label>`;
 const google=t=>`<button class="btn line w"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1a6 6 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9zM12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6A6 6 0 0 1 12 6z"/></svg>${t}</button>`;
-function ticket(c,i){
-  let act;
-  if(c.s==="ok") act=`<span class="stamp ok">רשומים</span><button class="link sm" data-toast="ההרשמה בוטלה">ביטול הרשמה</button>`;
-  else if(c.s==="wait") act=`<span class="stamp wait">ממתין לאישור</span><button class="link sm" data-toast="הבקשה בוטלה">ביטול בקשה</button>`;
-  else if(c.s==="full") act=`<span class="stamp no">השיעור מלא</span>`;
-  else act=signedIn()?`<span class="muted sm">${c.cap}</span><button class="btn ink" data-open="${i}">הרשמה</button>`:`<span class="muted sm">${c.cap}</span><a class="btn line" data-go="auth">התחברות להרשמה</a>`;
-  if(!signedIn()&&c.s) act=`<a class="btn line" data-go="auth">התחברות להרשמה</a>`;
-  return `<article class="ticket"><div class="stub"><b>${c.d}</b><span>${c.w}</span></div><div class="body"><h3>${c.n}</h3><div class="t">${c.t}</div><div class="muted sm">${c.l}</div><div class="row">${act}</div></div></article>`;
+function ticket(c,i,solid=c.s==="ok"){
+  const info=`<button class="link sm" data-open="${i}" aria-label="פרטים: ${c.n}, ${c.d}">פרטים</button>`;let act;
+  if(c.out) act=info+`<a class="act quiet" href="${c.out}" target="_blank" rel="noreferrer">לרכישת כרטיס</a>`;
+  else if(!signedIn()) act=c.s==="full"?`<span class="stamp">השיעור מלא</span>`:info+`<a class="act" data-go="auth">התחברות להרשמה</a>`;
+  else if(c.s==="ok"||c.s==="wait") act=`<span class="stamp ${c.s==="wait"?"wait":""}">${c.s==="ok"?"ההרשמה אושרה":"ממתין לאישור"}</span><button class="link sm" data-cancel="${i}">${c.s==="ok"?"ביטול הרשמה":"ביטול הבקשה"}</button>`;
+  else act=c.s==="full"?info+`<span class="stamp">השיעור מלא</span>`:info+`<button class="act" data-registered="${i}">הרשמה</button>`;
+  return `<article class="ticket ${solid&&signedIn()?"solid":""}"><div class="stub"><b>${c.d}</b><span>יום ${c.w}</span></div><div class="body"><h3>${c.n}</h3><div class="t">${c.t}</div><div class="muted sm">${c.l}${left(c)?`<br>${left(c)}`:""}</div><div class="row">${act}</div></div></article>`;
 }
-const L={bs:"BeStreet, גינצבורג 3, ראשל״צ",sh:"שינקין 17, תל אביב",bi:"ביאליק 25, סטודיו נעים, רמת גן"};
+const left=c=>c.out||c.s?"":c.left===1?"נותר מקום אחד":`נותרו ${c.left} מקומות`;
+const RG="https://ramat-gan.smarticket.co.il/%D7%A1%D7%93%D7%A0%D7%AA_Vogue_New_Way/?id=4726";
+const L={bs:"BeStreet, גינצבורג 3, ראשל״צ",sh:"שנקין 17, תל אביב",bi:"ביאליק 25, סטודיו נעים, רמת גן"};
 const classes=[
- {d:"30.12",w:"רביעי",n:"Hip-Hop שיעור פתוח",t:"18:30 – 19:30",l:L.sh,cap:"9 / 14 רשומים",s:""},
- {d:"30.12",w:"רביעי",n:"Hip-Hop שיעור פתוח",t:"19:30 – 20:30",l:L.sh,cap:"14 / 14 רשומים",s:"full"},
- {d:"3.1",w:"ראשון",n:"סדנת Vogue New Way",t:"19:45 – 21:00",l:L.bs,cap:"6 / 16 רשומים",s:"ok"},
- {d:"6.1",w:"רביעי",n:"Hip-Hop שיעור פתוח",t:"18:30 – 19:30",l:L.sh,cap:"4 / 14 רשומים",s:"wait"},
- {d:"15.1",w:"שישי",n:"סדנת Vogue New Way",t:"13:00 – 14:30",l:L.bi,cap:"2 / 20 רשומים",s:""}
+ {d:"30.12",w:"רביעי",n:"שיעור Hip‑Hop פתוח",t:"18:30 – 19:30",l:L.sh,left:5,s:""},
+ {d:"30.12",w:"רביעי",n:"שיעור Hip‑Hop פתוח",t:"19:30 – 20:30",l:L.sh,left:0,s:"full"},
+ {d:"3.1",w:"ראשון",n:"סדנת Vogue New Way",t:"19:45 – 21:00",l:L.bs,left:10,s:"ok"},
+ {d:"6.1",w:"רביעי",n:"שיעור Hip‑Hop פתוח",t:"18:30 – 19:30",l:L.sh,left:10,s:"wait"},
+ {d:"15.1",w:"שישי",n:"סדנת Vogue New Way",t:"13:00 – 14:30",l:L.bi,out:RG,s:""}
 ];
 const wa=t=>`https://wa.me/972549847896?text=${encodeURIComponent(t)}`;
 const cards=[
@@ -172,19 +175,21 @@ const shekel=n=>`<bdi>${n}<small> ₪</small></bdi>`;
 const site=()=>`<a class="act" data-go="lessons" data-to="${signedIn()?0:1}">הרשמה</a>`;
 const once=[
  ["סדנת Vogue New Way",L.bs,site,[["בהרשמה מראש",shekel(80)]]],
- ["סדנת Vogue New Way",L.bi,()=>`<a class="act" href="https://ramat-gan.smarticket.co.il/%D7%A1%D7%93%D7%A0%D7%AA_Vogue_New_Way/?id=4726" target="_blank" rel="noreferrer">לרכישת כרטיס</a>`,[["תושבי רמת גן",shekel(20)],["תושבי חוץ",shekel(40)]]],
+ ["סדנת Vogue New Way",L.bi,()=>`<a class="act" href="${RG}" target="_blank" rel="noreferrer">לרכישת כרטיס</a>`,[["תושבי רמת גן",shekel(20)],["תושבי חוץ",shekel(40)]]],
  ["Hip-Hop, שיעור פתוח",L.sh,site,[["חברות Hip‑Hop Club",shekel(75)],["חיצוניים",shekel(150)]]],
  ["שיעור פרטי או קבוצה סגורה","",()=>`<a class="act" href="${wa("היי עדן, אשמח לתאם שיעור פרטי או קבוצה סגורה")}" target="_blank" rel="noreferrer">הודעה לעדן</a>`,[["לפי הפורמט",`<span class="by">בתיאום</span>`]]]
 ];
+const mine=()=>classes.map((c,i)=>["ok","wait"].includes(c.s)?ticket(c,i,false):"").join("")||`<div class="note">אין הרשמות קרובות. <a class="link" data-go="lessons">לשיעורים</a></div>`;
 const views={
 home:()=>`<iframe class="real" title="דף הבית" src="site/index.html${["","?member","?empty"][st]}"></iframe>`,
 manage:()=>`<iframe class="real" title="ניהול" src="manage.html${st===1?"?empty":""}"></iframe>`,
 auth:()=>{const up=st===1||st===2;return head("החשבון שלי",up?"יצירת חשבון":"התחברות",up?"חשבון אחד להרשמה לשיעורים ולמעקב אחרי המינוי.":"להרשמה לשיעורים ולאזור האישי.")+
 `<div class="tabs"><button class="${up?"":"on"}" data-st="0">התחברות</button><button class="${up?"on":""}" data-st="1">הרשמה</button></div>
 ${st===3?`<div class="note err" role="alert">האימייל או הסיסמה אינם נכונים.</div>`:""}
+${up?`<label class="c"><input type="checkbox"><span>קראתי ואני מאשר/ת את <a class="link" data-go="terms">תנאי השימוש</a>. מאשרים פעם אחת, לכל השיעורים.</span></label>${st===2?`<p class="sm" style="color:var(--err);margin:-8px 0 14px">צריך לאשר את התנאים לפני יצירת החשבון.</p>`:""}`:""}
 ${google(up?"הרשמה עם Google":"המשך עם Google")}<div class="or">או עם אימייל</div>
 ${field("אימייל","email","","dir='ltr'")}${field("סיסמה","password","","dir='ltr'")}
-${up?`<label class="c"><input type="checkbox">קראתי ואני מאשר/ת את <a class="link" data-go="terms">תנאי השימוש</a></label>${st===2?`<p class="sm" style="color:var(--err);margin:-8px 0 14px">צריך לאשר את התנאים לפני יצירת החשבון.</p>`:""}`:`<p style="margin:-4px 0 16px"><a class="link sm" data-go="forgot">שכחתי סיסמה</a></p>`}
+${up?"":`<p style="margin:-4px 0 16px"><a class="link sm" data-go="forgot">שכחתי סיסמה</a></p>`}
 <button class="btn w" data-go="profile" data-to="${up?2:0}">${up?"יצירת חשבון":"התחברות"}</button>`},
 forgot:()=>st===1?head("איפוס סיסמה","כדאי לבדוק את המייל")+`<div class="note" role="status">אם יש חשבון עם המייל הזה, שלחנו אליו קישור. הקישור תקף לשעה אחת.</div><a class="link" data-go="auth">לחזור להתחברות</a>`
 :head("איפוס סיסמה","שכחת את הסיסמה?","מזינים את המייל של החשבון, ואשלח קישור לבחירת סיסמה חדשה.")+field("אימייל","email","","dir='ltr'")+`<div class="note muted sm">✓ בדיקת אנוש (Cloudflare)</div><button class="btn w" data-st="1">לשלוח קישור</button><p style="margin-top:18px"><a class="link sm" data-go="auth">לחזור להתחברות</a></p>`,
@@ -194,15 +199,15 @@ return head("איפוס סיסמה","בחירת סיסמה חדשה","היא מ�
 profile:()=>{if(st===3)return head("האזור האישי","עוד לא התחברת")+`<a class="btn w" data-go="auth">התחברות</a>`;
 if(st===2)return head("השלמת פרטים","איך לקרוא לך?","שני פרטים קצרים, ואפשר להתחיל.")+field("שם")+field("טלפון (לא חובה)","tel","","dir='ltr'")+`<button class="btn w" data-st="0" data-toast="הפרופיל נשמר">סיום</button>`;
 return head("האזור האישי","היי, נועה")+
-(st===0?`<div class="ticket"><div class="stub"><b>5</b><span>כניסות נותרו</span></div><div class="body"><h3>כרטיסייה 12 כניסות</h3><div class="muted sm">בתוקף עד 31.3.2027</div><div class="row"><span role="img" aria-label="7 מתוך 12 נוצלו" style="letter-spacing:3px;color:var(--ink)">●●●●●●●○○○○○</span></div></div></div>`:`<div class="note">אין כרגע מינוי פעיל. <a class="link" data-go="pricing">למחירון</a></div>`)+
-`<h2 class="s">ההרשמות שלי</h2>${ticket(classes[2],2)}${ticket(classes[3],3)}
-<h2 class="s">הפרטים שלי</h2>${field("שם","text","נועה לוי")}${field("טלפון","tel","050-0000000","dir='ltr'")}${field("תאריך לידה","date","1998-04-12")}${field("אימייל","email","noa@example.com","dir='ltr' readonly")}<button class="btn w" data-toast="הפרופיל נשמר">שמירת שינויים</button>
+(st===0?`<div class="ticket solid"><div class="stub"><b>5</b><span>כניסות נותרו</span></div><div class="body"><h3>כרטיסייה 12 כניסות</h3><div class="sm">לשיעורי Hip‑Hop בשנקין 17<br>בתוקף עד 8.2.2027</div><span class="spots" role="img" aria-label="7 מתוך 12 נוצלו">${Array.from({length:12},(_,k)=>`<i class="${k<7?"used":""}"></i>`).join("")}</span></div></div>`:`<div class="note">אין כרגע מינוי פעיל. <a class="link" data-go="pricing">למחירון</a></div>`)+
+`<h2 class="s">ההרשמות שלי</h2>${mine()}
+<h2 class="s">הפרטים שלי</h2>${field("שם","text","נועה כהן")}${field("טלפון","tel","050-0000000","dir='ltr'")}${field("תאריך לידה","date","1998-04-12")}${field("אימייל","email","noa@example.com","dir='ltr' readonly")}<button class="btn w" data-toast="הפרופיל נשמר">שמירת שינויים</button>
 <h2 class="s">הצהרת בריאות</h2><div class="note" id="health"><p>אפשר לחתום כאן על הצהרת הבריאות. החתימה לבחירתך.</p><label class="c" style="margin-top:10px"><input type="checkbox" data-enable="sign">קראתי ואני מאשר/ת את <a class="link" data-go="health">הצהרת הבריאות</a></label><button class="btn line" id="sign" disabled data-signed>חתימה על ההצהרה</button></div>
 <p style="margin-top:34px"><button class="btn line w" data-go="home" data-toast="התנתקת מהחשבון">התנתקות</button></p>`},
-lessons:()=>{const h=head("שיעורים","להירשם לשיעור","בוחרים תאריך ושומרים מקום.");
+lessons:()=>{const h=head("שיעורים","להירשם לשיעור","לחיצה אחת שולחת בקשה, ועדן מאשרת.");
 if(st===2)return h+`<div class="note">השיעורים יופיעו כאן בקרוב. אין כרגע שיעורים פתוחים להרשמה.</div>`;
 if(st===3)return h+`<div class="note err" role="alert">לא הצלחנו לטעון את השיעורים.</div><button class="btn line w" data-st="0">ניסיון נוסף</button>`;
-return h+`<div class="seg">${["הכל","Hip-Hop","Vogue"].map(f=>`<button class="${filter===f?"on":""}" data-filter="${f}">${f}</button>`).join("")}</div>`+classes.map((c,i)=>filter==="הכל"||c.n.includes(filter)?ticket(c,i):"").join("")+`<div class="note">לא מסתדר להגיע? יש קבוצת וואטסאפ עם מידע על הסדנאות הבאות. <a class="link">להצטרפות</a></div>`},
+return h+`<div class="seg">${["הכל","Hip-Hop","Vogue"].map(f=>`<button class="${filter===f?"on":""}" data-filter="${f}">${f}</button>`).join("")}</div>`+classes.map((c,i)=>filter==="הכל"||c.n.replace("‑","-").includes(filter)?ticket(c,i):"").join("")+`<div class="note">לא מסתדר להגיע? יש קבוצת וואטסאפ עם מידע על הסדנאות הבאות. <a class="link">להצטרפות</a></div>`},
 pricing:()=>{const mine=st===1;
 const spots=(n,used=0)=>`<span class="spots" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${k<used?"used":""}"></i>`).join("")}</span>`;
 return `<div class="price-head"><h1>מחירון</h1><p>התשלום ישירות לעדן, לא דרך האתר.</p></div>
@@ -210,7 +215,7 @@ return `<div class="price-head"><h1>מחירון</h1><p>התשלום ישירו�
 <div class="cards"><table>
 <thead><tr><th scope="col">כניסות</th><th scope="col">לשיעור</th><th scope="col">מחיר</th></tr></thead>
 <tbody>${cards.map(c=>{const own=mine&&c.n===12;return `<tr><th scope="row"><span class="card-n">${c.name}</span><span class="card-v">${c.valid}</span>${spots(c.n,own?7:0)}${own?`<a class="own" data-go="profile"><span class="stamp">הכרטיסייה שלך</span> נותרו 5 כניסות</a>`:""}</th><td><bdi>${c.per} ₪</bdi></td><td class="tear">${shekel(c.price)}<a class="act" href="${wa(`היי עדן, אשמח לרכוש ${c.ask} ב-${c.price} ₪`)}" target="_blank" rel="noreferrer" aria-label="לרכישה בוואטסאפ: ${c.ask}, ${c.price} ₪">לרכישה</a></td></tr>`}).join("")}</tbody></table>
-<p class="cards-foot">כניסה אחת לכל שיעור. הכפתור פותח הודעת וואטסאפ מוכנה לעדן.</p></div>
+<p class="cards-foot">הכרטיסיות לשיעורי Hip‑Hop בשנקין 17, כניסה אחת לכל שיעור. הכפתור פותח הודעת וואטסאפ מוכנה לעדן.</p></div>
 <p class="todo">לבדיקה: תוקף הכרטיסיות הוא לדוגמה.</p></section>
 <section aria-labelledby="once-h"><h2 class="s" id="once-h">שיעורים וסדנאות</h2>
 <div class="cards plain"><table class="once"><thead><tr><th scope="col">שיעור</th><th scope="col">למי</th><th scope="col">מחיר</th></tr></thead>
@@ -235,8 +240,8 @@ function go(s,n=0){cur=s;st=n;$("#over").innerHTML="";history.replaceState(null,
 function toast(t){document.querySelector(".toast")?.remove();const e=document.createElement("div");e.className="toast";e.textContent=t;e.setAttribute("role","status");document.body.append(e);setTimeout(()=>e.remove(),2200)}
 function sheet(html){$("#over").innerHTML=`<div class="veil"><div class="sheet" role="dialog" aria-modal="true"><div class="row" style="margin:0 0 12px"><span></span><button class="link" data-close>סגירה</button></div>${html}</div></div>`}
 function detail(i){const c=classes[i];sheet(`<small class="d" style="color:var(--ink)">פרטי שיעור · ${c.w} ${c.d}</small><h2 class="s" style="margin:6px 0 10px">${c.n}</h2>
-${[["שעה",`<bdi dir="ltr">${c.t}</bdi>`],["מיקום",c.l],["תפוסה",c.cap],["הרשמה","באישור עדן"],["ביטול","עד 12 שעות לפני השיעור"]].map(([a,b])=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`).join("")}
-<label class="c" style="margin-top:16px"><input type="checkbox" data-enable="reg">קראתי ואני מאשר/ת את <a class="link" data-go="terms">תנאי השימוש</a></label><button class="btn ink w" id="reg" disabled data-registered="${i}">שליחת בקשת הרשמה</button>`)}
+${[["שעה",`<bdi dir="ltr">${c.t}</bdi>`],["מיקום",c.l],...(c.out?[]:[["מקומות",left(c)||(c.s==="full"?"השיעור מלא":"המקום שלך שמור")],["הרשמה","באישור עדן"],["ביטול","עד 12 שעות לפני השיעור"]])].map(([a,b])=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`).join("")}
+${!c.s&&!c.out&&signedIn()?`<button class="btn w" style="margin-top:18px" data-registered="${i}">הרשמה</button>`:""}`)}
 document.addEventListener("click",e=>{
   const t=e.target.closest("a,button");
   if(e.target.classList.contains("veil")){$("#over").innerHTML="";return}
@@ -251,6 +256,7 @@ document.addEventListener("click",e=>{
   if(d.theme!==undefined){document.documentElement.classList.toggle("dark");render()}
   if(d.menu!==undefined)sheet(`<nav class="menu"><a data-go="home" data-to="${signedIn()?1:0}">בית</a><a data-go="lessons">שיעורים</a><a data-go="pricing" data-to="${signedIn()?1:0}">מחירון</a><a data-go="${signedIn()?"profile":"auth"}">${signedIn()?"האזור האישי":"התחברות / הרשמה"}</a><a data-go="terms">תנאי שימוש</a><a data-go="health">הצהרת בריאות</a></nav>${signedIn()?`<button class="btn line w" style="margin-top:18px" data-go="home" data-toast="התנתקת מהחשבון">התנתקות</button>`:""}`);
   if(d.registered!==undefined){classes[+d.registered].s="wait";$("#over").innerHTML="";render();toast("הבקשה נשלחה לאישור")}
+  if(d.cancel!==undefined){const c=classes[+d.cancel];toast(c.s==="ok"?"ההרשמה בוטלה":"הבקשה בוטלה");c.s="";render()}
   if(d.signed!==undefined){$("#health").innerHTML=`<span class="stamp ok">נחתם</span><p style="margin-top:8px">חתמת על הצהרת הבריאות העדכנית (גרסה 1).</p>`}
 });
 document.addEventListener("change",e=>{
